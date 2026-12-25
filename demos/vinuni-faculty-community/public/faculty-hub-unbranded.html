@@ -64,7 +64,7 @@
   --navy: #0E1E45; --ink: #111827; --ink2: #4B5563; --ink3: #8A93A3; --line: #ECEEF3; --line2: #E1E5EC;
   --bg: #F2F4F8; --card: #fff; --tile: #F6F7FA; --nav-on: #E7EBF2;
   --red: #C8312F; --red-50: #FCEDEC; --green: #1D7A4C; --green-50: #E6F4EC; --gold: #A9761B; --gold-50: #FBF3E2;
-  --violet: #7A4FC4; --violet-50: #F1ECFA;
+  --violet: #7A4FC4; --violet-50: #F1ECFA; --soft: #F4F6F9;
   --r: 16px; --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 8px rgba(16, 24, 40, .03);
   --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif; --serif: 'Newsreader', Georgia, serif;
 }
@@ -84,17 +84,20 @@ a:hover { text-decoration: underline; }
 .rail { position: sticky; top: 0; height: 100vh; background: linear-gradient(180deg, var(--rail-d), var(--rail) 40%, #2B63BE); color: #fff; display: flex; flex-direction: column; align-items: center; padding: 16px 0 14px; gap: 6px; z-index: 5; }
 .rail .mark { width: 40px; height: 40px; margin-bottom: 18px; display: grid; place-items: center; }
 .rail .mark img { width: 38px; filter: brightness(0) invert(1); }
+.rail .mark.img { width: 48px; height: 48px; background: #fff; border-radius: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+.rail .mark.img img { width: 32px; filter: none; }
 .rail .mark svg { width: 34px; height: 34px; }
 .rail-btn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; color: #DCE6F8; display: grid; place-items: center; cursor: pointer; position: relative; }
 .rail-btn:hover, .rail-btn.on { background: rgba(255, 255, 255, .14); color: #fff; }
 .rail-btn .dot { position: absolute; top: 6px; right: 6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #E5322D; color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--rail); }
 .rail .brand-v { margin-top: auto; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 800; letter-spacing: 3px; font-size: 26px; color: rgba(255, 255, 255, .2); user-select: none; }
 .rail .modes { margin-top: auto; display: flex; flex-direction: column; gap: 6px; background: rgba(0, 0, 0, .16); border-radius: 22px; padding: 5px; }
-.rail .modes span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #DCE6F8; }
-.rail .modes span.on { background: rgba(255, 255, 255, .22); color: #fff; }
+.rail .modes button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--sans); color: #DCE6F8; border: 0; background: none; cursor: pointer; padding: 0; }
+.rail .modes button:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.rail .modes button.on { background: rgba(255, 255, 255, .22); color: #fff; }
 .rail .brand-v + .modes { margin-top: 18px; }
 
-.side { position: sticky; top: 0; height: 100vh; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; z-index: 4; }
+.side { position: sticky; top: 0; height: 100vh; background: var(--card); border-right: 1px solid var(--line); display: flex; flex-direction: column; z-index: 4; }
 .side-h { padding: 22px 24px 12px; }
 .side-h h1 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0; letter-spacing: -.2px; color: var(--ink); }
 .side-h small { display: block; color: var(--ink3); font-size: 12.5px; margin-top: 2px; }
@@ -103,12 +106,12 @@ a:hover { text-decoration: underline; }
 .nav-grp .i { transition: transform .15s; transform: rotate(90deg); }
 .nav-grp.closed .i { transform: none; }
 .nav-a { display: flex; align-items: center; gap: 13px; padding: 10px 12px; border-radius: 12px; color: var(--ink); font-size: 15.5px; margin: 1px 0; }
-.nav-a:hover { background: #F4F6F9; text-decoration: none; }
+.nav-a:hover { background: var(--soft); text-decoration: none; }
 .nav-a.on { background: var(--nav-on); font-weight: 600; }
-.nav-a .i { color: #374151; }
+.nav-a .i { color: var(--ink2); }
 .nav-a .cnt { margin-left: auto; font-size: 11.5px; font-weight: 700; background: var(--red); color: #fff; border-radius: 9px; padding: 1px 7px; }
 .nav-sep { height: 1px; background: var(--line); margin: 10px 12px; }
-.me-card { margin: 10px 14px 16px; padding: 12px 14px; border-radius: 18px; background: #fff; box-shadow: 0 2px 14px rgba(16, 24, 40, .09); display: flex; align-items: center; gap: 12px; border: 0; width: calc(100% - 28px); text-align: left; cursor: pointer; }
+.me-card { margin: 10px 14px 16px; padding: 12px 14px; border-radius: 18px; background: var(--card); box-shadow: 0 2px 14px rgba(16, 24, 40, .09); display: flex; align-items: center; gap: 12px; border: 0; width: calc(100% - 28px); text-align: left; cursor: pointer; }
 .me-card .nm { font-weight: 600; font-size: 15.5px; display: block; }
 .me-card .rl { font-size: 12.5px; color: var(--ink2); }
 .me-card .sw { margin-left: auto; color: var(--ink3); }
@@ -117,7 +120,7 @@ a:hover { text-decoration: underline; }
 .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; flex: none; }
 .av.lg { width: 92px; height: 92px; font-size: 32px; }
 .av.sm { width: 30px; height: 30px; font-size: 11.5px; }
-.av.xs { width: 24px; height: 24px; font-size: 9.5px; border: 2px solid #fff; margin-left: -7px; }
+.av.xs { width: 24px; height: 24px; font-size: 9.5px; border: 2px solid var(--card); margin-left: -7px; }
 .faces { display: flex; padding-left: 7px; }
 
 .main { min-width: 0; padding: 26px 30px 60px; }
@@ -142,7 +145,7 @@ a:hover { text-decoration: underline; }
 .card-b { padding: 18px 24px; }
 .card-b.tight { padding: 8px 24px; }
 .sec-t { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 650; margin: 4px 0 12px; }
-.tile { background: var(--tile); border-radius: 12px; padding: 14px 16px; border: 1px solid #F0F1F5; }
+.tile { background: var(--tile); border-radius: 12px; padding: 14px 16px; border: 1px solid var(--line); }
 .tile small { display: block; color: var(--ink2); font-size: 13px; }
 .tile b { font-size: 22px; }
 .tile .k { color: var(--ink3); font-size: 12.5px; }
@@ -152,14 +155,14 @@ a:hover { text-decoration: underline; }
 .muted { color: var(--ink3); }
 .small { font-size: 13px; }
 .mt { margin-top: 14px; }
-.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: #EEF0F4; color: var(--ink2); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--ink2); white-space: nowrap; }
 .pill.blue { background: var(--blue-50); color: var(--blue); }
 .pill.green { background: var(--green-50); color: var(--green); }
 .pill.gold { background: var(--gold-50); color: var(--gold); }
 .pill.red { background: var(--red-50); color: var(--red); }
 .pill.violet { background: var(--violet-50); color: var(--violet); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; color: var(--ink); }
-.btn:hover { background: #F7F8FA; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--line2); background: var(--card); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; color: var(--ink); }
+.btn:hover { background: var(--soft); text-decoration: none; }
 .btn.p { background: var(--blue); border-color: var(--blue); color: #fff; }
 .btn.p:hover { background: #194FA3; }
 .btn.dark { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -167,11 +170,11 @@ a:hover { text-decoration: underline; }
 .btn.sm { padding: 6px 11px; font-size: 13px; border-radius: 9px; }
 .btn.danger { color: var(--red); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line2); background: #fff; font-size: 13.5px; font-weight: 600; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line2); background: var(--card); font-size: 13.5px; font-weight: 600; color: var(--ink2); cursor: pointer; white-space: nowrap; }
 .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .chip .d { width: 9px; height: 9px; border-radius: 50%; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-.input, select.input, textarea.input { width: 100%; border: 1px solid var(--line2); border-radius: 10px; padding: 10px 13px; background: #fff; font-size: 14.5px; }
+.input, select.input, textarea.input { width: 100%; border: 1px solid var(--line2); border-radius: 10px; padding: 10px 13px; background: var(--card); font-size: 14.5px; }
 textarea.input { min-height: 90px; resize: vertical; }
 .input:focus { outline: 2px solid var(--blue-100); border-color: var(--blue); }
 .search { position: relative; }
@@ -189,14 +192,14 @@ textarea.input { min-height: 90px; resize: vertical; }
 .badge-src { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; padding: 4px 9px; border-radius: 6px; background: var(--gold-50); color: var(--gold); }
 .badge-src.comm { background: var(--green-50); color: var(--green); }
 table.t { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.t th { text-align: left; color: var(--ink3); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 10px 10px; border-bottom: 1px solid var(--line); background: #FAFBFC; }
+table.t th { text-align: left; color: var(--ink3); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 10px 10px; border-bottom: 1px solid var(--line); background: var(--soft); }
 table.t td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 table.t tr:last-child td { border-bottom: 0; }
 .tbl-wrap { overflow-x: auto; }
 .switch { position: relative; width: 44px; height: 26px; flex: none; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .switch span { position: absolute; inset: 0; background: #CBD2DD; border-radius: 13px; cursor: pointer; transition: .15s; }
-.switch span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .15s; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+.switch span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: var(--card); border-radius: 50%; transition: .15s; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
 .switch input:checked + span { background: var(--blue); }
 .switch input:checked + span::before { transform: translateX(18px); }
 
@@ -211,11 +214,12 @@ table.t tr:last-child td { border-bottom: 0; }
 .hero .title { font-family: var(--serif); font-size: 34px; font-style: italic; position: absolute; top: 24px; left: 50%; transform: translateX(-50%); white-space: nowrap; opacity: .95; }
 .hero .cta { position: absolute; right: 26px; bottom: 26px; background: rgba(36, 80, 170, .9); border: 1px solid rgba(255, 255, 255, .25); color: #fff; padding: 9px 18px; border-radius: 99px; font-weight: 600; cursor: pointer; }
 .qtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
-.qtile { border: 1px solid var(--line2); border-radius: 14px; padding: 15px 17px; background: #fff; cursor: pointer; text-align: left; display: flex; gap: 12px; align-items: flex-start; }
-.qtile:hover { border-color: var(--blue-100); background: #FBFCFE; }
+.qtile { border: 1px solid var(--line2); border-radius: 14px; padding: 15px 17px; background: var(--card); cursor: pointer; text-align: left; display: flex; gap: 12px; align-items: flex-start; }
+.qtile:hover { border-color: var(--blue-100); background: var(--soft); }
 .qtile .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; flex: none; }
 .qtile b { display: block; font-size: 15.5px; }
-.qtile span { font-size: 13px; color: var(--ink3); }
+.qtile > span { color: var(--ink); }
+.qtile span span { font-size: 13px; color: var(--ink3); }
 .cal-row { display: grid; grid-template-columns: 62px 3px 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .cal-row:last-child { border-bottom: 0; }
 .cal-row .tm { font-size: 15.5px; line-height: 1.5; }
@@ -229,18 +233,18 @@ table.t tr:last-child td { border-bottom: 0; }
 .hot .tile b { display: block; font-size: 14px; font-weight: 650; }
 .hot .tile span { font-size: 13.5px; color: var(--ink2); }
 .hot .tile.em b { color: var(--red); }
-.prog { height: 6px; background: #E9ECF2; border-radius: 3px; overflow: hidden; }
+.prog { height: 6px; background: var(--soft); border-radius: 3px; overflow: hidden; }
 .prog i { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
 
 /* ---------- guides ---------- */
 .g-guide { grid-template-columns: 270px minmax(0, 1fr) 320px; align-items: start; }
 .toc a { display: block; padding: 10px 14px; border-radius: 10px; color: var(--ink2); font-size: 14.5px; }
-.toc a:hover { background: #F4F6F9; text-decoration: none; }
+.toc a:hover { background: var(--soft); text-decoration: none; }
 .toc a.on { background: var(--nav-on); color: var(--ink); font-weight: 650; }
 .doc h2 { font-size: 26px; margin: 10px 0 4px; letter-spacing: -.2px; }
 .doc .meta { color: var(--ink3); font-size: 13.5px; margin-bottom: 16px; }
 .doc h4 { font-size: 16px; margin: 20px 0 8px; }
-.doc p, .doc li { color: #2F3846; font-size: 15px; }
+.doc p, .doc li { color: var(--ink2); font-size: 15px; }
 .doc ol, .doc ul { padding-left: 22px; margin: 0; }
 .doc li { margin-bottom: 6px; }
 .doc .lead { font-size: 16px; color: var(--ink); }
@@ -250,12 +254,12 @@ table.t tr:last-child td { border-bottom: 0; }
 .contact span { display: block; font-size: 13.5px; color: var(--ink2); }
 
 /* ---------- places ---------- */
-.places { display: grid; grid-template-columns: 400px minmax(0, 1fr); height: calc(100vh - 140px); min-height: 600px; border-radius: var(--r); overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+.places { display: grid; grid-template-columns: 400px minmax(0, 1fr); height: calc(100vh - 140px); min-height: 600px; border-radius: var(--r); overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
 .plist { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
 .plist .tools { padding: 16px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
 .plist .tools .chip { padding: 6px 11px; font-size: 13px; }
 .plist .res { overflow-y: auto; padding: 12px 16px 16px; flex: 1; }
-.pl { border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; margin-bottom: 9px; cursor: pointer; background: #fff; width: 100%; text-align: left; display: block; }
+.pl { border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; margin-bottom: 9px; cursor: pointer; background: var(--card); width: 100%; text-align: left; display: block; }
 .pl:hover { border-color: var(--blue-100); }
 .pl.sel { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-50); }
 .pl b { display: block; font-size: 15px; }
@@ -265,16 +269,16 @@ table.t tr:last-child td { border-bottom: 0; }
 .map { position: relative; overflow: hidden; background: #EEF1EA; }
 .map svg.base { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; border: 0; background: none; padding: 0; cursor: pointer; }
-.pin .h { min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px; color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.pin .h { min-width: 28px; height: 28px; padding: 0 7px; border-radius: 14px; color: #fff; font-weight: 700; font-size: 12.5px; display: grid; place-items: center; border: 2px solid var(--card); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
 .pin .t { width: 2px; height: 8px; background: #4B5563; }
 .pin.sel .h { transform: scale(1.18); box-shadow: 0 0 0 4px rgba(31, 91, 184, .35), 0 2px 6px rgba(0, 0, 0, .25); }
-.campus { position: absolute; transform: translate(-50%, -50%); background: var(--red); color: #fff; font-weight: 700; font-size: 12.5px; padding: 6px 11px; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); pointer-events: none; }
+.campus { position: absolute; transform: translate(-50%, -50%); background: var(--red); color: #fff; font-weight: 700; font-size: 12.5px; padding: 6px 11px; border-radius: 8px; border: 2px solid var(--card); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); pointer-events: none; }
 .area-l { position: absolute; font-size: 13px; color: #6B7466; font-weight: 600; pointer-events: none; }
 .legend { position: absolute; right: 14px; bottom: 14px; left: 14px; text-align: right; pointer-events: none; }
 .legend span { display: inline-block; background: rgba(255, 255, 255, .95); border-radius: 8px; padding: 7px 11px; font-size: 12.5px; color: var(--ink2); }
-.pcard { position: absolute; left: 18px; top: 18px; width: 380px; max-height: calc(100% - 36px); overflow-y: auto; background: #fff; border-radius: 14px; box-shadow: 0 14px 34px rgba(11, 35, 80, .2); }
+.pcard { position: absolute; left: 18px; top: 18px; width: 380px; max-height: calc(100% - 36px); overflow-y: auto; background: var(--card); border-radius: 14px; box-shadow: 0 14px 34px rgba(11, 35, 80, .2); }
 .pcard .hd { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); position: relative; }
-.pcard .x { position: absolute; right: 10px; top: 10px; border: 0; background: #F3F4F6; border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; }
+.pcard .x { position: absolute; right: 10px; top: 10px; border: 0; background: var(--soft); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; cursor: pointer; }
 .pcard .cat { font-size: 11.5px; text-transform: uppercase; letter-spacing: .8px; font-weight: 700; }
 .pcard h4 { margin: 3px 34px 6px 0; font-size: 19px; }
 .pcard .r { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink2); margin-top: 3px; }
@@ -288,23 +292,23 @@ table.t tr:last-child td { border-bottom: 0; }
 
 /* ---------- buddy ---------- */
 .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-.bud { background: #fff; border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; }
+.bud { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; }
 .bud .top { display: flex; gap: 13px; align-items: center; }
 .bud .nm { font-weight: 700; font-size: 16.5px; }
 .bud .sb { font-size: 13.5px; color: var(--ink3); }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
-.tg { font-size: 12.5px; padding: 3px 10px; border-radius: 99px; background: #F1F3F6; color: var(--ink2); }
+.tg { font-size: 12.5px; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--ink2); }
 .tg.m { background: var(--green-50); color: var(--green); font-weight: 700; }
-.bud q { font-size: 14.5px; color: #2F3846; flex: 1; }
+.bud q { font-size: 14.5px; color: var(--ink2); flex: 1; }
 .bud .ft { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--ink3); gap: 10px; }
 .fbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
-.fbar select { border: 1px solid var(--line2); border-radius: 99px; padding: 7px 30px 7px 13px; font-weight: 600; font-size: 13.5px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234B5563' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center; appearance: none; cursor: pointer; color: var(--ink2); }
+.fbar select { border: 1px solid var(--line2); border-radius: 99px; padding: 7px 30px 7px 13px; font-weight: 600; font-size: 13.5px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234B5563' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center; appearance: none; cursor: pointer; color: var(--ink2); }
 .fbar select.on { background-color: var(--navy); color: #fff; border-color: var(--navy); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 .steps { display: grid; gap: 0; }
 .step { display: grid; grid-template-columns: 30px 1fr; gap: 12px; position: relative; padding-bottom: 16px; }
 .step::before { content: ''; position: absolute; left: 14px; top: 28px; bottom: 0; width: 2px; background: var(--line2); }
 .step:last-child::before { display: none; }
-.step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: #EEF0F4; color: var(--ink3); }
+.step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: var(--soft); color: var(--ink3); }
 .step.done .n { background: var(--green); color: #fff; }
 .step.now .n { background: var(--blue); color: #fff; box-shadow: 0 0 0 4px var(--blue-50); }
 .step b { display: block; font-size: 15px; }
@@ -352,7 +356,7 @@ table.t tr:last-child td { border-bottom: 0; }
 .st { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
 .st.live { background: var(--green-50); color: var(--green); }
 .st.due { background: var(--gold-50); color: var(--gold); }
-.st.hid { background: #EEF0F4; color: var(--ink3); }
+.st.hid { background: var(--soft); color: var(--ink3); }
 .drop { border: 2px dashed var(--blue-100); border-radius: 14px; padding: 28px; text-align: center; color: var(--ink2); background: var(--blue-50); }
 .res3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
 .res3 div { border-radius: 12px; padding: 14px 16px; font-size: 14px; }
@@ -369,23 +373,23 @@ table.t tr:last-child td { border-bottom: 0; }
 /* ---------- overlays ---------- */
 .scrim { position: fixed; inset: 0; background: rgba(15, 23, 42, .4); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 40; }
 .scrim.open { opacity: 1; pointer-events: auto; }
-.modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -48%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; background: #fff; border-radius: 18px; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); z-index: 50; opacity: 0; pointer-events: none; transition: .15s; }
+.modal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -48%); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow-y: auto; background: var(--card); border-radius: 18px; box-shadow: 0 24px 60px rgba(15, 23, 42, .3); z-index: 50; opacity: 0; pointer-events: none; transition: .15s; }
 .modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
 .modal .mh { padding: 20px 24px 6px; display: flex; align-items: flex-start; gap: 10px; }
 .modal .mh h3 { margin: 0; font-size: 19px; flex: 1; }
 .modal .mb { padding: 10px 24px; }
 .modal .mf { padding: 12px 24px 22px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
-.x-btn { border: 0; background: #F3F4F6; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; flex: none; }
-.pop { position: fixed; z-index: 45; background: #fff; border-radius: 14px; box-shadow: 0 16px 40px rgba(15, 23, 42, .22); width: 340px; max-height: 70vh; overflow-y: auto; display: none; }
+.x-btn { border: 0; background: var(--soft); border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; cursor: pointer; flex: none; }
+.pop { position: fixed; z-index: 45; background: var(--card); border-radius: 14px; box-shadow: 0 16px 40px rgba(15, 23, 42, .22); width: 340px; max-height: 70vh; overflow-y: auto; display: none; }
 .pop.open { display: block; }
 .pop h4 { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; align-items: center; }
 .pop h4 .sp { flex: 1; }
 .pop .it { padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: 14px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; }
-.pop .it:hover { background: #F7F8FA; }
-.pop .it.unread { background: #F5F8FE; }
+.pop .it:hover { background: var(--soft); }
+.pop .it.unread { background: var(--blue-50); }
 .pop .it small { display: block; color: var(--ink3); font-size: 12.5px; }
 .persona { display: flex; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); cursor: pointer; }
-.persona:hover { background: #F7F8FA; }
+.persona:hover { background: var(--soft); }
 .persona.on { background: var(--blue-50); }
 .persona b { display: block; font-size: 14.5px; }
 .persona span { font-size: 12.5px; color: var(--ink3); }
@@ -393,11 +397,12 @@ table.t tr:last-child td { border-bottom: 0; }
 .toast { background: var(--navy); color: #fff; padding: 11px 18px; border-radius: 12px; font-size: 14px; box-shadow: 0 10px 26px rgba(15, 23, 42, .3); animation: tin .2s ease; }
 @keyframes tin { from { opacity: 0; transform: translateY(8px); } }
 .demo-pill { display: none; position: fixed; right: 20px; bottom: 20px; z-index: 30; background: var(--navy); color: #fff; border: 0; border-radius: 99px; padding: 10px 16px 10px 12px; display: flex; align-items: center; gap: 9px; box-shadow: 0 10px 26px rgba(15, 23, 42, .28); cursor: pointer; font-weight: 600; font-size: 14px; }
+.demo-pill { display: none; }
 .demo-pill .av { width: 28px; height: 28px; font-size: 11px; }
 
 /* gate */
 .gate { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #1A4590, #2B63BE); }
-.gate-card { background: #fff; border-radius: 20px; padding: 30px; width: min(420px, 100%); box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
+.gate-card { background: var(--card); border-radius: 20px; padding: 30px; width: min(420px, 100%); box-shadow: 0 24px 60px rgba(0, 0, 0, .25); }
 .gate-card h1 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 10px 0 6px; }
 .gate-card p { color: var(--ink2); font-size: 14.5px; }
 .gate-card .err { color: var(--red); font-size: 13.5px; margin: 8px 0; }
@@ -440,6 +445,54 @@ table.t tr:last-child td { border-bottom: 0; }
   .pop { left: 12px !important; right: 12px; width: auto; }
 }
 
+/* ---- interaction fixes ---- */
+.side-h .logo { display: block; height: 46px; width: auto; margin: 0 0 12px; }
+.shell.collapsed { grid-template-columns: 66px 1fr; }
+.shell.collapsed .side { display: none; }
+.av-b { border: 0; background: none; padding: 0; border-radius: 50%; cursor: pointer; flex: none; align-self: flex-start; }
+.av-b:hover .av { box-shadow: 0 0 0 3px var(--blue-100); }
+.nm-b { color: var(--ink); font-weight: 700; font-size: inherit; padding: 0; text-align: left; }
+.nm-b:hover { color: var(--blue); text-decoration: underline; }
+button.tile { font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer; display: block; }
+button.tile:hover { border-color: var(--blue-100); background: var(--blue-50); }
+.bud { cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.bud:hover { box-shadow: 0 6px 22px rgba(16, 24, 40, .1); }
+button.tg { border: 0; font-family: inherit; cursor: pointer; }
+button.tg:hover { outline: 1px solid var(--blue-100); color: var(--blue); }
+.side-it:hover, .cal-row:hover { background: var(--soft); }
+.cal-row:hover { border-radius: 10px; }
+.faces.linkbtn { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 11px; }
+.faces.linkbtn span { color: var(--ink3); }
+.post.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 30% { background: var(--blue-50); } 100% { background: transparent; } }
+.callno { font-size: 44px; font-weight: 800; letter-spacing: .5px; color: var(--ink); margin: 6px 0 4px; }
+.campus { pointer-events: none; }
+.sec-t .sp { flex: 1; }
+.hero.photo { background: linear-gradient(90deg, rgba(9, 22, 60, .94) 0%, rgba(9, 22, 60, .72) 42%, rgba(9, 22, 60, .08) 78%), var(--photo) center 66% / cover; min-height: 230px; }
+.hero.photo::before, .hero.photo::after { display: none; }
+.hero.photo .title { left: 30px; transform: none; top: 26px; }
+[role=button]:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .post.flash { animation: none; } .bud { transition: none; } }
+
+/* ---- dark theme (rail toggle) ---- */
+:root[data-mode=dark] { color-scheme: dark; --bg: #0F1522; --card: #171F2E; --soft: #1E2838; --tile: #1E2838; --nav-on: #243046; --ink: #E7EBF2; --ink2: #B4BDCC; --ink3: #8792A5; --line: #263044; --line2: #2E3A50;
+  --blue-50: #1C2C4A; --blue-100: #2B4272; --red-50: #3A1F22; --green-50: #16301F; --gold-50: #33291A; --violet-50: #2A2140; --blue: #6A9BEA; --navy: #0A1226; }
+:root[data-mode=dark] .rail .mark.img { background: #fff; }
+:root[data-mode=dark] .map, :root[data-mode=dark] .map svg.base rect { filter: brightness(.82); }
+:root[data-mode=dark] .input, :root[data-mode=dark] select, :root[data-mode=dark] textarea { background: var(--soft); color: var(--ink); border-color: var(--line2); }
+:root[data-mode=dark] .btn:not(.p):not(.dark):not(.rec-on):not(.danger) { background: var(--soft); color: var(--ink); border-color: var(--line2); }
+:root[data-mode=dark] .btn.dark { background: #E7EBF2; color: #0F1522; }
+:root[data-mode=dark] .chip:not(.on) { background: var(--soft); color: var(--ink); border-color: var(--line2); }
+:root[data-mode=dark] .chip.on { background: #E7EBF2; color: #0F1522; }
+:root[data-mode=dark] .tg { background: var(--soft); }
+@media (max-width: 600px) { .qtiles { grid-template-columns: minmax(0, 1fr); } }
+:root[data-mode=dark] .note-box { color: var(--ink2); }
+:root[data-mode=dark] .note-box.gold { color: #E9CF9A; }
+:root[data-mode=dark] .side-h .logo { background: #fff; border-radius: 10px; padding: 6px 10px; box-sizing: content-box; height: 38px; }
+:root[data-mode=dark] .toast, :root[data-mode=dark] .demo-pill { background: #E7EBF2; color: #0F1522; }
+:root[data-mode=dark] .modal, :root[data-mode=dark] .pop { border: 1px solid var(--line2); }
+:root[data-mode=dark] .callno { color: var(--ink); }
+
 </style>
 </head>
 <body>
@@ -449,7 +502,7 @@ table.t tr:last-child td { border-bottom: 0; }
 <div class="pop" id="pop"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <script>
-const BRAND = { name: "University", short: "Campus", logo: "", rail: "FACULTY HUB", portal: "university portal", domain: "university.example", years: n => n + (n === 1 ? " year" : " years") + " here" };
+const BRAND = { name: "University", short: "Campus", mark: "", logo: "", photo: "", rail: "FACULTY HUB", portal: "university portal", portalVi: "cổng thông tin trường", domain: "university.example", years: n => n + (n === 1 ? " year" : " years") + " here" };
 
 const ICONS = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
@@ -714,11 +767,14 @@ const PRICE = ['', '$', '$$', '$$$', '$$$$'];
 const PRICE_L = ['', 'Inexpensive', 'Moderate', 'Expensive', 'Very expensive'];
 const cat = id => CATS.find(c => c.id === id);
 const catShort = id => cat(id).short || cat(id).name;
-const person = id => PEOPLE.find(p => p.id === id) || { id, first: '?', last: '', tone: '#888' };
+const person = id => { const p = PEOPLE.find(x => x.id === id); if (!p) return { id, first: '?', last: '', tone: '#888' }; const o = typeof S !== 'undefined' && S.prof && S.prof[id]; return o ? { ...p, ...o } : p; };
 const nm = id => { const p = person(id); return `${p.first} ${p.last}`; };
 const nmShort = id => { const p = person(id); return `${p.first} ${p.last[0]}.`; };
 const ini = id => { const p = person(id); return (p.first[0] + (p.last[0] || '')).toUpperCase(); };
 const av = (id, cls = '') => `<span class="av ${cls}" style="background:${person(id).tone}">${ini(id)}</span>`;
+/* avatar that opens the person's card */
+const avb = (id, cls = '') => `<button class="av-b" data-act="who" data-id="${id}" aria-label="${esc(nm(id))}">${av(id, cls)}</button>`;
+const whoName = (id, short) => `<button class="linkbtn nm-b" data-act="who" data-id="${id}">${esc(short ? nmShort(id) : nm(id))}</button>`;
 const mailOf = id => `${person(id).first}.${person(id).last}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '@' + BRAND.domain;
 
 /* ---------- state ---------- */
@@ -736,7 +792,7 @@ function fresh() {
     notifs: NOTIFS.map(n => ({ ...n, id: uid('n'), read: false })),
     pf: { cat: '', q: '', max: '', price: '', rec3: false }, sel: null,
     bf: { nat: '', lang: '', college: '', interest: '', avail: true },
-    upload: null, kind: 'plan', open: {}, nav: {},
+    upload: null, kind: 'plan', open: {}, nav: {}, prof: {}, theme: 'light', lang: 'en', collapsed: false, hrGoing: false,
   };
 }
 let S = load();
@@ -771,19 +827,22 @@ const freeOf = id => Math.max(0, (cfgOf(id).cap || 0) - loadOf(id));
 const volunteers = () => PEOPLE.filter(p => cfgOf(p.id).on && p.id !== S.role);
 function matchTags(seeker, b) {
   const s = person(seeker), out = [];
-  if (b.college === s.college) out.push(['Same college', true]);
-  b.langs.forEach(l => out.push([l, s.langs.includes(l) && l !== 'English']));
-  b.interests.forEach(i => out.push([i, s.interests.includes(i)]));
-  if (cfgOf(b.id).showNat && b.nat) out.push([b.nat, b.nat === s.nat]);
+  if (b.college === s.college) out.push(['Same college', true, 'college', b.college]);
+  b.langs.forEach(l => out.push([l, s.langs.includes(l) && l !== 'English', 'lang', l]));
+  b.interests.forEach(i => out.push([i, s.interests.includes(i), 'interest', i]));
+  if (cfgOf(b.id).showNat && b.nat) out.push([b.nat, b.nat === s.nat, 'nat', b.nat]);
   out.push([b.area, b.area === s.area]);
   return out;
 }
 const matchScore = (seeker, b) => matchTags(seeker, b).filter(t => t[1]).length;
 
 /* ---------- routing ---------- */
-function route() { const h = location.hash.replace(/^#\/?/, '') || 'home'; return h.split('/'); }
-function go(h) { if (location.hash === h) render(); else location.hash = h; }
-window.addEventListener('hashchange', () => { closeSide(); render(); window.scrollTo(0, 0); });
+function route() { const h = location.hash.replace(/^#\/?/, '') || 'home'; return h.split(/[\/-]/); }
+const toHash = h => '#' + String(h).replace(/^#\/?/, '').replace(/\//g, '-');
+const fixLinks = html => html.replace(/(href|data-go)="#\/([^"]*)"/g, (m, a, x) => `${a}="#${x.replace(/\//g, '-')}"`);
+function go(h) { h = toHash(h); if (location.hash === h || (h === '#home' && !location.hash)) render(); else location.hash = h; }
+let lastHash = null, keepScroll = false;
+window.addEventListener('hashchange', () => { closeSide(); closeModal(); render(); if (!keepScroll) window.scrollTo(0, 0); keepScroll = false; });
 
 /* ---------- shell ---------- */
 const NAV = () => {
@@ -804,21 +863,21 @@ function shell(content) {
   const unread = myNotifs().filter(n => !n.read).length;
   const nav = NAV().map(([g, its]) => {
     const closed = g && S.nav[g];
-    return `${g ? `<button class="nav-grp ${closed ? 'closed' : ''}" data-act="grp" data-g="${esc(g)}">${esc(g)}${ic('chev', 'sm')}</button>` : ''}
-    ${closed ? '' : its.map(([h, l, i, c]) => `<a class="nav-a ${cur === h ? 'on' : ''}" href="#/${h}">${ic(i)}${esc(l)}${c ? `<span class="cnt">${c}</span>` : ''}</a>`).join('')}`;
+    return `${g ? `<button class="nav-grp ${closed ? 'closed' : ''}" data-act="grp" data-g="${esc(g)}">${esc(tr(g))}${ic('chev', 'sm')}</button>` : ''}
+    ${closed ? '' : its.map(([h, l, i, c]) => `<a class="nav-a ${cur === h ? 'on' : ''}" href="#/${h}">${ic(i)}${esc(tr(l))}${c ? `<span class="cnt">${c}</span>` : ''}</a>`).join('')}`;
   }).join('');
-  return `<div class="shell">
+  return `<div class="shell ${S.collapsed ? 'collapsed' : ''}">
   <aside class="rail" aria-label="Portal">
-    <div class="mark">${BRAND.logo ? `<img src="${BRAND.logo}" alt="${esc(BRAND.name)}">` : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9l15 22L35 9h-7l-8 12-8-12z" fill="#fff"/></svg>`}</div>
-    <button class="rail-btn" title="Collapse menu" data-act="noop">${ic('panel')}</button>
+    <a class="mark ${BRAND.mark ? 'img' : ''}" href="#/home" title="Home">${BRAND.mark ? `<img src="${BRAND.mark}" alt="${esc(BRAND.name)}">` : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9l15 22L35 9h-7l-8 12-8-12z" fill="#fff"/></svg>`}</a>
+    <button class="rail-btn ${S.collapsed ? 'on' : ''}" title="${S.collapsed ? 'Show menu' : 'Hide menu'}" data-act="collapse" aria-pressed="${S.collapsed}">${ic('panel')}</button>
     <button class="rail-btn" title="Notifications" data-act="bell" id="bell">${ic('bell')}${unread ? `<span class="dot">${unread}</span>` : ''}</button>
     <button class="rail-btn" title="Channels" data-act="apps" id="apps">${ic('grid')}</button>
     <div class="brand-v">${esc(BRAND.rail)}</div>
-    <div class="modes"><span class="on">${ic('sun', 'sm')}</span><span>${ic('moon', 'sm')}</span></div>
-    <div class="modes"><span>VI</span><span class="on">EN</span></div>
+    <div class="modes" role="group" aria-label="Theme"><button class="${S.theme !== 'dark' ? 'on' : ''}" data-act="theme" data-v="light" title="Light">${ic('sun', 'sm')}</button><button class="${S.theme === 'dark' ? 'on' : ''}" data-act="theme" data-v="dark" title="Dark">${ic('moon', 'sm')}</button></div>
+    <div class="modes" role="group" aria-label="Language"><button class="${S.lang === 'vi' ? 'on' : ''}" data-act="lang" data-v="vi" title="Tiếng Việt">VI</button><button class="${S.lang !== 'vi' ? 'on' : ''}" data-act="lang" data-v="en" title="English">EN</button></div>
   </aside>
   <aside class="side" id="side">
-    <div class="side-h"><h1>Faculty Hub</h1><small>A channel of the ${esc(BRAND.portal)}</small></div>
+    <div class="side-h">${BRAND.logo ? `<img class="logo" src="${BRAND.logo}" alt="${esc(BRAND.name)}">` : ''}<h1>Faculty Hub</h1><small>${S.lang === 'vi' ? 'Một kênh của ' + esc(BRAND.portalVi) : 'A channel of the ' + esc(BRAND.portal)}</small></div>
     <nav>${nav}</nav>
     <div class="demo-hint">Demo · click to switch persona</div>
     <button class="me-card" data-act="persona" id="mecard">${av(S.role)}<span><span class="nm">${esc(nm(S.role))}</span><span class="rl">${esc(roleLabel(S.role))}</span></span><span class="sw">${ic('swap', 'sm')}</span></button>
@@ -830,6 +889,8 @@ function shell(content) {
 </div>
 <button class="demo-pill" data-act="persona" id="pill">${av(S.role)}${esc(person(S.role).first)} · switch</button>`;
 }
+const VI = { Dashboard: 'Trang chủ', 'My profile': 'Hồ sơ của tôi', 'Information hub': 'Thông tin', 'Official guides': 'Hướng dẫn chính thức', Places: 'Địa điểm', 'Living in Hanoi': 'Sống ở Hà Nội', 'First 90 days': '90 ngày đầu', 'Ask a question': 'Đặt câu hỏi', 'Who to contact': 'Liên hệ', Community: 'Cộng đồng', 'Buddy programme': 'Chương trình bạn đồng hành', 'Social hub': 'Mạng xã hội', Manage: 'Quản lý', 'Bulk upload': 'Tải lên hàng loạt', 'Buddy matches': 'Ghép bạn đồng hành', Reports: 'Báo cáo', Home: 'Trang chủ' };
+const tr = t => S.lang === 'vi' && VI[t] ? VI[t] : t;
 const roleLabel = id => id === 'admin' ? 'Hub admin · Faculty Affairs' : id === 'sofia' ? 'New faculty · arrived 12 days ago' : 'Faculty · volunteer buddy';
 
 /* ---------- pages ---------- */
@@ -842,10 +903,10 @@ function pageHome() {
   else if (r === 'james') { const n = buddyBadge(); kicker = `${fmtShort(0)} · ${BRAND.years(p.years)}`; cta = n ? `<button class="cta" data-go="#/buddy">${n} newcomer asked you</button>` : `<button class="cta" data-go="#/social">${plans.length} plans this week</button>`; }
   else { kicker = `${fmtShort(0)} · Faculty Affairs`; cta = `<button class="cta" data-go="#/manage/reports">${openReports().length + adminBuddyCount()} items to review</button>`; }
   const q = S.homeQ || '';
-  return `<div class="page-h"><h2>Home</h2></div>
+  return `<div class="page-h"><h2>${tr('Home')}</h2></div>
   <div class="grid g-main">
     <div class="stack">
-      <section class="hero"><div class="title">Welcome to Hanoi</div><div class="k">${esc(kicker)}</div><h3>Hello, ${esc(nm(r))}. ${r === 'sofia' ? 'Glad you’re here' : 'Welcome back'}</h3>${cta}</section>
+      <section class="hero ${BRAND.photo ? 'photo' : ''}"${BRAND.photo ? ` style="--photo:url(${BRAND.photo})"` : ''}><div class="title">Welcome to Hanoi</div><div class="k">${esc(kicker)}</div><h3>Hello, ${esc(nm(r))}. ${r === 'sofia' ? 'Glad you’re here' : 'Welcome back'}</h3>${cta}</section>
       <section class="card"><div class="card-b">
         <div class="search">${ic('search')}<input class="input" id="homeq" placeholder="Search guides, places and contacts: “work permit”, “dentist”, “Wi-Fi”" value="${esc(q)}" autocomplete="off"></div>
         <div id="homeres">${q ? searchResults(q) : ''}</div>
@@ -858,7 +919,7 @@ function pageHome() {
           ${qtile('book', '#FCEFE3', '#D9822B', 'Schools & childcare', `${countCat('schools')} places`, '#/places/schools')}
         </div></div></section>
       <section class="card"><div class="card-h"><h3>Coming up</h3><span class="date">${ddmm(0)}/${dayAt(0).getFullYear()}</span><span class="sp"></span><a href="#/social">See more</a></div>
-        <div class="card-b tight">${plans.map(po => `<div class="cal-row" data-go="#/social">
+        <div class="card-b tight">${plans.map(po => `<div class="cal-row" data-act="plan" data-id="${po.id}" role="button" tabindex="0">
           <div class="tm">${ddmm(po.at[0])}<small>${esc(po.at[1])}</small></div><div class="bar"></div>
           <div class="ttl">${esc(planTitle(po))}<small>${esc(po.place)} · ${po.going.length} going</small></div><span class="pill">${po.hr ? 'HR event' : 'Plan'}</span></div>`).join('') || '<div class="empty">No plans yet.</div>'}</div></section>
     </div>
@@ -874,7 +935,7 @@ function pageHome() {
   </div>`;
 }
 const qtile = (i, bg, fg, t, s, h) => `<button class="qtile" data-go="${h}"><span class="ico" style="background:${bg};color:${fg}">${ic(i)}</span><span><b>${esc(t)}</b><span>${esc(s)}</span></span></button>`;
-const hot = (i, t, n, em) => `<div class="tile ${em ? 'em' : ''}">${ic(i, 'sm')}<b>${esc(t)}</b><span>${esc(n)}</span></div>`;
+const hot = (i, t, n, em) => `<button class="tile ${em ? 'em' : ''}" data-act="call" data-t="${esc(t)}" data-n="${esc(n)}">${ic(i, 'sm')}<b>${esc(t)}</b><span>${esc(n)}</span></button>`;
 const countCat = c => livePlaces().filter(p => p.cat === c).length;
 const planTitle = po => po.title || po.text.split(/[.:;]/)[0];
 function upcoming() {
@@ -887,7 +948,7 @@ function buddySummary() {
   if (r === 'sofia') {
     const q = activeReq('sofia');
     const body = !q ? `<p class="small" style="margin:0 0 12px">Volunteers who have been here at least six months help newcomers settle in. Choose one from the list.</p><a class="btn p sm" href="#/buddy">Choose a buddy</a>`
-      : `<div class="row">${av(q.buddy, 'sm')}<span><b>${esc(nm(q.buddy))}</b> (${esc(person(q.buddy).college)})<br><span class="small muted">${q.status === 'confirmed' ? 'Confirmed · say hello!' : q.status === 'accepted' ? 'Accepted · waiting for the coordinator' : 'Asked · waiting for a reply'}</span></span></div>`;
+      : `<div class="row">${avb(q.buddy, 'sm')}<span><b>${whoName(q.buddy)}</b> (${esc(person(q.buddy).college)})<br><span class="small muted">${q.status === 'confirmed' ? 'Confirmed · say hello!' : q.status === 'accepted' ? 'Accepted · waiting for the coordinator' : 'Asked · waiting for a reply'}</span></span></div>`;
     return `<section class="card"><div class="card-h"><h3>Your buddy</h3></div><div class="card-b">${body}</div></section>`;
   }
   const asks = S.req.filter(q => q.buddy === r && q.status === 'asked'), mine = S.req.filter(q => q.buddy === r && ['accepted', 'confirmed'].includes(q.status));
@@ -994,9 +1055,8 @@ function filteredPlaces() {
   return livePlaces().filter(p => (!f.cat || p.cat === f.cat) && (!t || [p.name, p.type, p.area, catShort(p.cat)].some(s => s.toLowerCase().includes(t)))
     && (!f.max || p.min <= +f.max) && (!f.price || p.price <= +f.price) && (!f.rec3 || p.recs >= 3)).sort((a, b) => b.recs - a.recs);
 }
-function pagePlaces(catId, sel) {
-  if (catId !== undefined) S.pf.cat = CATS.some(c => c.id === catId) ? catId : '';
-  if (sel) S.sel = sel;
+function pagePlaces(catId, sel, fresh) {
+  if (fresh) { S.pf.cat = CATS.some(c => c.id === catId) ? catId : ''; S.sel = sel || null; }
   const list = filteredPlaces(), p = S.sel ? placeById(S.sel) : null;
   const f = S.pf;
   return `<div class="crumb">Information hub</div><div class="page-h"><h2>Places colleagues recommend</h2><span class="sub">Ocean Park, Gia Lâm and Long Biên</span><span class="sp"></span><button class="btn sm" data-act="suggest">${ic('plus', 'sm')}Suggest a place</button></div>
@@ -1011,9 +1071,9 @@ function pagePlaces(catId, sel) {
     </div>
     <div class="res">${list.map(x => `<button class="pl ${S.sel === x.id ? 'sel' : ''}" data-act="psel" data-id="${x.id}"><b>${esc(x.name)}</b><span class="m"><span class="rec">${ic('heart', 'sm')}${x.recs} faculty</span><span>${PRICE[x.price]}</span><span>${x.offMap ? (x.cat === 'transport' ? 'App / service' : esc(x.addr)) : x.min + ' min'}</span><span>${esc(x.type)}</span></span></button>`).join('') || '<div class="empty">No places match. Try fewer filters, or suggest one.</div>'}
     <p class="small muted">${list.length} place${list.length === 1 ? '' : 's'}. Public schools are not listed: lessons there are in Vietnamese.</p></div></div>
-    <div class="map" id="map">${mapSvg()}
+    <div class="map" id="map" data-act="mapbg">${mapSvg()}
       ${list.filter(x => !x.offMap).map(x => `<button class="pin ${S.sel === x.id ? 'sel' : ''}" style="left:${x.x}%;top:${x.y}%" data-act="psel" data-id="${x.id}" title="${esc(x.name)}"><span class="h" style="background:${cat(x.cat).color}">${x.recs}</span><span class="t"></span></button>`).join('')}
-      <div class="campus" style="left:77%;top:86%">${esc(BRAND.short)}</div>
+      <div class="campus" style="left:77%;top:86%">${esc(BRAND.short)} campus</div>
       ${p ? placeCard(p) : ''}
       <div class="legend"><span>Numbers show how many colleagues recommend each place. Map service provided by IT.</span></div>
     </div>
@@ -1034,7 +1094,7 @@ function mapSvg() {
 function placeCard(p) {
   const c = cat(p.cat), mine = !!S.rec[p.id];
   const gq = encodeURIComponent(p.name + ', ' + p.addr);
-  return `<div class="pcard" role="dialog" aria-label="${esc(p.name)}"><div class="hd"><button class="x" data-act="pclose" aria-label="Close">${ic('x', 'sm')}</button>
+  return `<div class="pcard" role="dialog" aria-label="${esc(p.name)}" data-act="keep"><div class="hd"><button class="x" data-act="pclose" aria-label="Close">${ic('x', 'sm')}</button>
     <div class="cat" style="color:${c.color}">${esc(c.name)} · ${esc(p.type)}</div><h4>${esc(p.name)}</h4>
     <div class="r"><span class="rec">${ic('heart', 'sm')}Recommended by ${p.recs} faculty</span></div>
     <div class="r"><span>${esc(p.addr)}</span></div>
@@ -1065,12 +1125,13 @@ function buddyList() {
     <select class="${f.college ? 'on' : ''}" data-act="bf" data-k="college" aria-label="College">${opts('College', vols.map(b => b.college))}</select>
     <select class="${f.interest ? 'on' : ''}" data-act="bf" data-k="interest" aria-label="Interests">${opts('Interests', vols.flatMap(b => b.interests))}</select>
     <button class="chip ${f.avail ? 'on' : ''}" data-act="bavail">${f.avail ? ic('check', 'sm') : ''}Available only</button></div>
-  <div class="note-box" style="margin-bottom:18px">Buddies are volunteers who have been here at least six months. Ask one; they have three days to accept, then the buddy coordinator confirms and introduces you. Green tags are what you have in common.</div>
-  <div class="bgrid">${list.map(b => { const free = freeOf(b.id); return `<div class="bud"><div class="top">${av(b.id)}<div><div class="nm">${esc(nmShort(b.id))}</div><div class="sb">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div></div></div>
-    <div class="tags">${matchTags(seeker, b).map(([t, m]) => `<span class="tg ${m ? 'm' : ''}">${esc(t)}</span>`).join('')}</div>
+  ${f.nat || f.lang || f.college || f.interest ? `<div class="row" style="margin:-6px 0 14px"><span class="small muted">Filtered</span><button class="btn sm" data-act="bclear">${ic('x', 'sm')}Clear filters</button></div>` : ''}<div class="note-box" style="margin-bottom:18px">Buddies are volunteers who have been here at least six months. Ask one; they have three days to accept, then the buddy coordinator confirms and introduces you. Green tags are what you have in common.</div>
+  <div class="bgrid">${list.map(b => { const free = freeOf(b.id); return `<div class="bud" data-act="who" data-id="${b.id}" role="button" tabindex="0" aria-label="About ${esc(nm(b.id))}"><div class="top">${av(b.id)}<div><div class="nm">${esc(nmShort(b.id))}</div><div class="sb">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div></div></div>
+    <div class="tags">${matchTags(seeker, b).map(tagHtml).join('')}</div>
     <q>${esc(cfgOf(b.id).note || '')}</q>
     <div class="ft"><span>${free} of ${cfgOf(b.id).cap} place${cfgOf(b.id).cap === 1 ? '' : 's'} free</span><button class="btn dark sm" data-act="bask" data-id="${b.id}" ${free ? '' : 'disabled'}>Ask ${esc(b.first)}</button></div></div>`; }).join('') || '<div class="empty">No volunteers match these filters.</div>'}</div>`;
 }
+const tagHtml = ([t, m, k, v]) => k ? `<button class="tg ${m ? 'm' : ''}" data-act="tagf" data-k="${k}" data-v="${esc(v)}" title="Show buddies with ${esc(v)}">${esc(t)}</button>` : `<span class="tg ${m ? 'm' : ''}">${esc(t)}</span>`;
 const keyOf = k => ({ Nationality: 'nat', Language: 'lang', College: 'college', Interests: 'interest' }[k]);
 function buddyStatus(q) {
   const b = person(q.buddy), st = q.status;
@@ -1078,7 +1139,7 @@ function buddyStatus(q) {
   const idx = st === 'asked' ? 1 : st === 'accepted' ? 2 : 4;
   return `<div class="crumb">Community</div><div class="page-h"><h2>Your buddy</h2></div>
   <div class="grid g-main"><div class="stack">
-    <section class="card"><div class="card-b" style="padding:22px 24px"><div class="row">${av(b.id, 'lg')}<div><div style="font-size:21px;font-weight:700">${esc(nm(b.id))}</div><div class="muted">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div>
+    <section class="card"><div class="card-b" style="padding:22px 24px"><div class="row">${avb(b.id, 'lg')}<div><div style="font-size:21px;font-weight:700">${whoName(b.id)}</div><div class="muted">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div>
       <div class="tags">${matchTags('sofia', b).filter(t => t[1]).map(([t]) => `<span class="tg m">${esc(t)}</span>`).join('')}</div></div></div>
       ${st === 'confirmed' ? `<div class="kv mt"><div><small>Email</small><span><a href="mailto:${mailOf(b.id)}">${mailOf(b.id)}</a></span></div><div><small>Suggested first step</small><span>Coffee on campus this week</span></div></div>
         <div class="row mt"><a class="btn p" href="mailto:${mailOf(b.id)}">${ic('mail', 'sm')}Say hello</a><a class="btn" href="#/social">Find a plan to join together</a></div>`
@@ -1091,10 +1152,10 @@ function buddyVolunteer() {
   const asks = S.req.filter(q => q.buddy === r && q.status === 'asked'), mine = S.req.filter(q => q.buddy === r && ['accepted', 'confirmed'].includes(q.status));
   return `<div class="crumb">Community</div><div class="page-h"><h2>Buddy programme</h2></div>
   <div class="grid g-main"><div class="stack">
-    <section class="card"><div class="card-h"><h3>Requests</h3></div><div class="card-b tight">${asks.map(q => `<div class="queue">${av(q.seeker)}<div class="bd"><b>${esc(nm(q.seeker))}</b><span>${esc(person(q.seeker).college)} · ${esc(person(q.seeker).title)} · arrived ${-person(q.seeker).joined} days ago</span><div class="cmt mt">“${esc(q.msg)}”</div><div class="small muted mt">Expires in ${3 + q.day} days if you don’t answer</div></div>
+    <section class="card"><div class="card-h"><h3>Requests</h3></div><div class="card-b tight">${asks.map(q => `<div class="queue">${avb(q.seeker)}<div class="bd"><b>${whoName(q.seeker)}</b><span>${esc(person(q.seeker).college)} · ${esc(person(q.seeker).title)} · arrived ${-person(q.seeker).joined} days ago</span><div class="cmt mt">“${esc(q.msg)}”</div><div class="small muted mt">Expires in ${3 + q.day} days if you don’t answer</div></div>
       <div class="row"><button class="btn p sm" data-act="baccept" data-id="${q.id}">Accept</button><button class="btn sm" data-act="bdecline" data-id="${q.id}">Decline</button></div></div>`).join('') || '<div class="empty">No requests right now.</div>'}</div></section>
-    <section class="card"><div class="card-h"><h3>Your newcomers</h3></div><div class="card-b tight">${mine.map(q => `<div class="queue">${av(q.seeker)}<div class="bd"><b>${esc(nm(q.seeker))}</b><span>${q.status === 'confirmed' ? 'Confirmed · <a href="mailto:' + mailOf(q.seeker) + '">' + mailOf(q.seeker) + '</a>' : 'You accepted · waiting for the coordinator'}</span></div></div>`).join('') || '<div class="empty">None yet.</div>'}</div></section>
-    <section class="card"><div class="card-h"><h3>New colleagues who arrived recently</h3></div><div class="card-b tight">${PEOPLE.filter(x => x.isNew).map(x => `<div class="queue">${av(x.id, 'sm')}<div class="bd"><b>${esc(nm(x.id))}</b><span>${esc(x.college)} · arrived ${-x.joined} days ago${activeReq(x.id) ? ' · has a buddy' : ''}</span></div></div>`).join('')}<p class="small muted">From the staff directory: start dates only. Newcomers choose their buddy; you can say hello in the social hub.</p></div></section>
+    <section class="card"><div class="card-h"><h3>Your newcomers</h3></div><div class="card-b tight">${mine.map(q => `<div class="queue">${avb(q.seeker)}<div class="bd"><b>${whoName(q.seeker)}</b><span>${q.status === 'confirmed' ? 'Confirmed · <a href="mailto:' + mailOf(q.seeker) + '">' + mailOf(q.seeker) + '</a>' : 'You accepted · waiting for the coordinator'}</span></div></div>`).join('') || '<div class="empty">None yet.</div>'}</div></section>
+    <section class="card"><div class="card-h"><h3>New colleagues who arrived recently</h3></div><div class="card-b tight">${PEOPLE.filter(x => x.isNew).map(x => `<div class="queue">${avb(x.id, 'sm')}<div class="bd"><b>${whoName(x.id)}</b><span>${esc(x.college)} · arrived ${-x.joined} days ago${activeReq(x.id) ? ' · has a buddy' : ''}</span></div></div>`).join('')}<p class="small muted">From the staff directory: start dates only. Newcomers choose their buddy; you can say hello in the social hub.</p></div></section>
   </div>
   <div class="stack"><section class="card"><div class="card-h"><h3>I’m happy to be a buddy</h3><span class="sp"></span><label class="switch"><input type="checkbox" data-act="bon" ${c.on ? 'checked' : ''}><span></span></label></div>
     <form class="card-b" data-form="bcfg">
@@ -1118,21 +1179,45 @@ function pageSocial() {
     </form>
     ${posts.map(postHtml).join('')}
   </section>
-  <div class="stack"><section class="card"><div class="card-h"><h3>Coming up</h3></div>${upcoming().map(po => `<div class="side-it">${esc(planTitle(po))}<small>${fmtShort(po.at[0])} · ${po.hr ? 'organised by HR · ' : ''}${po.going.length} going${po.spots ? ` · ${Math.max(0, po.spots - po.going.length - 1)} spots left` : ''}</small></div>`).join('')}</section>
+  <div class="stack"><section class="card"><div class="card-h"><h3>Coming up</h3></div>${upcoming().map(po => `<div class="side-it" data-act="plan" data-id="${po.id}" role="button" tabindex="0">${esc(planTitle(po))}<small>${fmtShort(po.at[0])} · ${po.hr ? 'organised by HR · ' : ''}${po.going.length} going${po.spots ? ` · ${Math.max(0, po.spots - po.going.length - 1)} spots left` : ''}</small></div>`).join('')}</section>
     <section class="card"><div class="card-h"><h3>Community rules</h3></div><div class="card-b small muted">Posts are visible to faculty only. Be kind; no selling or advertising. Plans are personal, not university events. Anyone can report a post; the hub team reviews reports within one working day.</div></section></div></div>`;
 }
 const isoAt = n => { const d = dayAt(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const placeLink = name => { const p = livePlaces().find(x => x.name === name); return p ? `<button class="linkbtn" data-act="goplace" data-id="${p.id}">${esc(name)}</button>` : esc(name); };
+function focusPost() { const el = S.focus && document.getElementById('post-' + S.focus); S.focus = null; if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); } }
+function hrModal() {
+  const po = upcoming().find(x => x.id === 'hr1');
+  openModal(mshell(po.title, `<span class="badge-src">${ic('shield', 'sm')}Organised by HR</span><div class="kv mt"><div><small>When</small><span>${fmtShort(po.at[0])}, ${po.at[1]}</span></div><div><small>Where</small><span>${esc(po.place)}</span></div><div><small>Going</small><span>${po.going.length + (S.hrGoing ? 1 : 0)} colleagues</span></div><div><small>Families</small><span>Partners and children welcome</span></div></div><p class="small muted">An official event: HR posts these, faculty can’t edit them.</p>`,
+    `<button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn ${S.hrGoing ? 'rec-on' : 'p'}" data-act="hrgo">${S.hrGoing ? 'You’re going · cancel' : 'I’m going'}</button>`));
+}
+function whoModal(id) {
+  const p = person(id), c = cfgOf(id), vol = c.on, free = freeOf(id), seeker = S.role === 'sofia' && !activeReq('sofia');
+  const posts = S.posts.filter(x => x.by === id && !S.hiddenPosts[x.id]);
+  openModal(mshell(nm(id), `<div class="row">${av(id, 'lg')}<div><div style="font-size:19px;font-weight:700">${esc(nm(id))}</div><div class="muted">${esc(p.college)} · ${esc(p.title || '')}</div><div class="small muted">${p.isNew ? `Arrived ${-p.joined} days ago` : p.years ? esc(BRAND.years(p.years)) : ''}</div></div></div>
+    <div class="kv mt"><div><small>Languages</small><span>${esc((p.langs || []).join(', ') || '–')}</span></div><div><small>Interests</small><span>${esc((p.interests || []).join(', ') || '–')}</span></div><div><small>Area</small><span>${esc(p.area || '–')}</span></div>${(c.showNat || p.showNat) && p.nat ? `<div><small>Nationality</small><span>${esc(p.nat)}</span></div>` : ''}<div><small>Email</small><span>${esc(mailOf(id))}</span></div><div><small>Buddy</small><span>${vol ? `Volunteer · ${free} of ${c.cap} places free` : p.isNew ? (activeReq(id) ? 'Has a buddy' : 'Looking for a buddy') : 'Not volunteering'}</span></div></div>
+    ${c.note ? `<div class="cmt mt">“${esc(c.note)}”</div>` : ''}${posts.length ? `<div class="small muted mt">${posts.length} post${posts.length === 1 ? '' : 's'} in the social hub</div>` : ''}`,
+    `<button type="button" class="btn" data-act="copy" data-v="${esc(mailOf(id))}">${ic('mail', 'sm')}Copy email</button>${seeker && vol && free && id !== S.role ? `<button type="button" class="btn p" data-act="bask" data-id="${id}">Ask ${esc(p.first)} to be your buddy</button>` : `<button type="button" class="btn p" data-act="close">Done</button>`}`));
+}
+function profileForm() {
+  const p = me(), c = cfgOf(p.id);
+  const areas = ['Ocean Park', 'Gia Lâm (other)', 'Long Biên', 'Central Hanoi', 'Tây Hồ'];
+  openModal(mshell('Edit what colleagues see', `<div class="fld"><label>Languages</label><input class="input" name="langs" value="${esc((p.langs || []).join(', '))}"><div class="hint">Separate with commas</div></div>
+    <div class="fld"><label>Interests</label><input class="input" name="interests" value="${esc((p.interests || []).join(', '))}"><div class="hint">Separate with commas. These help newcomers find a buddy who shares them.</div></div>
+    <div class="fld"><label>Where you live</label><select class="input" name="area">${areas.map(x => `<option ${p.area === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    ${p.nat ? `<label class="row small"><input type="checkbox" name="showNat" ${c.showNat || p.showNat ? 'checked' : ''}> Show my nationality (${esc(p.nat)}) to colleagues</label>` : ''}`,
+    `<button type="button" class="btn" data-act="close">Cancel</button><button class="btn p">Save</button>`, 'prof'));
+}
 function postHtml(po) {
   const mine = po.going && po.going.includes(S.role), own = po.by === S.role;
   const left = po.spots ? po.spots - po.going.length - 1 : 0;
   const open = S.open[po.id];
-  return `<article class="post">${av(po.by)}<div>
-    <div class="who"><b>${esc(nmShort(po.by))}</b> · ${esc(person(po.by).college)} · ${ago(po.ago)}<span class="sp"></span>${own ? '' : `<button class="linkbtn" data-act="report" data-id="${po.id}" title="Report">${ic('flag', 'sm')}</button>`}</div>
+  return `<article class="post" id="post-${po.id}">${avb(po.by)}<div>
+    <div class="who"><b>${whoName(po.by, true)}</b> · ${esc(person(po.by).college)} · ${ago(po.ago)}<span class="sp"></span>${own ? '' : `<button class="linkbtn" data-act="report" data-id="${po.id}" title="Report">${ic('flag', 'sm')}</button>`}</div>
     <p><span class="kind k-${po.kind}">${po.kind}</span>${esc(po.text)}</p>
-    ${po.kind === 'plan' ? `<div class="when"><span>${ic('calendar', 'sm')}${fmtShort(po.at[0])}, ${esc(po.at[1])}</span><span>${ic('pin', 'sm')}${esc(po.place)}</span><span>${ic('users', 'sm')}${po.going.length + 1} of ${po.spots}</span></div>` : ''}
+    ${po.kind === 'plan' ? `<div class="when"><span>${ic('calendar', 'sm')}${fmtShort(po.at[0])}, ${esc(po.at[1])}</span><span>${ic('pin', 'sm')}${placeLink(po.place)}</span><span>${ic('users', 'sm')}${po.going.length + 1} of ${po.spots}</span></div>` : ''}
     <div class="acts">${po.kind === 'plan' ? (own ? '<span class="pill green">Your plan</span>' : mine ? `<button class="btn sm rec-on" data-act="join" data-id="${po.id}">${ic('check', 'sm')}You’re in · leave</button>` : `<button class="btn dark sm" data-act="join" data-id="${po.id}" ${left > 0 ? '' : 'disabled'}>${left > 0 ? 'I’m in' : 'Full'}</button>`) : `<button class="btn sm" data-act="cmts" data-id="${po.id}">${po.kind === 'question' ? 'Answer' : 'Reply'}</button>`}
-      ${po.going && po.going.length ? `<span class="faces">${po.going.slice(0, 4).map(g => av(g, 'xs')).join('')}</span><span>${po.going.length} going</span>` : ''}
-      <span class="sp"></span>${po.place && po.kind !== 'plan' ? `<span>Linked place: ${esc(po.place)}</span>` : ''}<button class="linkbtn" data-act="cmts" data-id="${po.id}">${po.comments.length} comment${po.comments.length === 1 ? '' : 's'}</button></div>
+      ${po.going && po.going.length ? `<button class="faces linkbtn" data-act="going" data-id="${po.id}" title="Who’s going">${po.going.slice(0, 4).map(g => av(g, 'xs')).join('')}<span>${po.going.length} going</span></button>` : ''}
+      <span class="sp"></span>${po.place && po.kind !== 'plan' ? `<span>Linked place: ${placeLink(po.place)}</span>` : ''}<button class="linkbtn" data-act="cmts" data-id="${po.id}">${po.comments.length} comment${po.comments.length === 1 ? '' : 's'}</button></div>
     ${open ? `<div class="comments">${po.comments.map(([w, t]) => `<div class="cmt"><b>${esc(nmShort(w))}</b> ${esc(t)}</div>`).join('')}<form class="row" data-form="cmt" data-id="${po.id}"><input class="input" name="t" placeholder="Write a reply…" required style="flex:1"><button class="btn sm">Reply</button></form></div>` : ''}
   </div></article>`;
 }
@@ -1147,7 +1232,7 @@ function pageProfile() {
       <div class="kv" style="grid-template-columns:1fr"><div><small>College / unit</small><span>${esc(p.college)}</span></div><div><small>Title</small><span>${esc(p.title)}</span></div><div><small>Start date</small><span>${fmt(p.joined || -400)}</span></div></div>
       <p class="small muted">From the staff directory. To change these, contact HR.</p></div></section>
     <section class="card"><div class="card-b" style="padding:24px">
-      <div class="sec-t">${ic('users', 'sm')}Shown to colleagues in the Faculty Hub</div>
+      <div class="sec-t">${ic('users', 'sm')}Shown to colleagues in the Faculty Hub<span class="sp"></span><button class="btn sm" data-act="pedit2">${ic('edit', 'sm')}Edit</button></div>
       <div class="kv"><div><small>Languages</small><span>${esc((p.langs || []).join(', ') || '–')}</span></div><div><small>Interests</small><span>${esc((p.interests || []).join(', ') || '–')}</span></div><div><small>Area</small><span>${esc(p.area || '–')}</span></div><div><small>Nationality</small><span>${p.nat ? esc(p.nat) + (p.showNat || cfgOf(p.id).showNat ? '' : ' · <span class="muted">hidden from colleagues</span>') : '–'}</span></div></div>
       <div class="note-box mt">Nationality is optional and shown only if you agree. You can change these at any time.</div>
       ${p.buddy || p.isNew ? `<div class="sec-t mt" style="margin-top:22px">${ic('link', 'sm')}Buddy programme</div><p class="small">${p.isNew ? 'You can choose a buddy until day 90.' : cfgOf(p.id).on ? `Volunteering · up to ${cfgOf(p.id).cap} newcomers` : 'Not volunteering'} · <a href="#/buddy">Open</a></p>` : ''}
@@ -1200,7 +1285,7 @@ function manageBuddies() {
   return `<div class="grid g-2"><section class="card"><div class="card-h"><h3>Waiting for you to confirm</h3></div><div class="card-b tight">
     ${pend.map(r => `<div class="queue"><span class="faces">${av(r.seeker, 'sm')}${av(r.buddy, 'sm')}</span><div class="bd"><b>${esc(nm(r.seeker))} ↔ ${esc(nm(r.buddy))}</b><span>${esc(person(r.buddy).first)} accepted · ${matchTags(r.seeker, person(r.buddy)).filter(t => t[1]).map(t => t[0]).join(', ') || 'no tags in common'}</span></div><button class="btn p sm" data-act="bconfirm" data-id="${r.id}">Confirm</button></div>`).join('') || '<div class="empty">Nothing to confirm.</div>'}</div></section>
   <section class="card"><div class="card-h"><h3>Newcomers without a buddy</h3></div><div class="card-b tight">
-    ${without.map(p => { const d = -p.joined; return `<div class="queue">${av(p.id, 'sm')}<div class="bd"><b>${esc(nm(p.id))}</b><span>${esc(p.college)} · day ${d}${d > 7 ? ' · <b style="display:inline;color:var(--red)">over 7 days: match by hand</b>' : ''}</span></div><button class="btn sm" data-act="bmanual" data-id="${p.id}">Match</button></div>`; }).join('') || '<div class="empty">Every newcomer has a buddy.</div>'}</div></section></div>
+    ${without.map(p => { const d = -p.joined; return `<div class="queue">${avb(p.id, 'sm')}<div class="bd"><b>${whoName(p.id)}</b><span>${esc(p.college)} · day ${d}${d > 7 ? ' · <b style="display:inline;color:var(--red)">over 7 days: match by hand</b>' : ''}</span></div><button class="btn sm" data-act="bmanual" data-id="${p.id}">Match</button></div>`; }).join('') || '<div class="empty">Every newcomer has a buddy.</div>'}</div></section></div>
   <section class="card mt"><div class="card-h"><h3>Confirmed matches</h3></div><div class="card-b tight">${conf.map(r => `<div class="queue"><span class="faces">${av(r.seeker, 'sm')}${av(r.buddy, 'sm')}</span><div class="bd"><b>${esc(nm(r.seeker))} ↔ ${esc(nm(r.buddy))}</b><span>Check-in due in three weeks · ends at day 90</span></div></div>`).join('') || '<div class="empty">None yet.</div>'}</div></section>`;
 }
 function manageReports() {
@@ -1213,11 +1298,12 @@ function manageReports() {
 }
 
 /* ---------- modals and popovers ---------- */
-function openModal(html) { $('#modal').innerHTML = html; $('#modal').classList.add('open'); $('#scrim').classList.add('open'); const f = $('#modal input:not([type=hidden]), #modal textarea'); if (f) setTimeout(() => f.focus(), 50); }
+function applyTheme() { document.documentElement.dataset.mode = S.theme === 'dark' ? 'dark' : 'light'; }
+function openModal(html) { $('#modal').innerHTML = fixLinks(html); $('#modal').classList.add('open'); $('#scrim').classList.add('open'); const f = $('#modal input:not([type=hidden]), #modal textarea'); if (f) setTimeout(() => f.focus(), 50); }
 function closeModal() { $('#modal').classList.remove('open'); $('#scrim').classList.remove('open'); closePop(); closeSide(); }
 const mshell = (t, body, foot, form) => `<form data-form="${form || ''}"><div class="mh"><h3>${esc(t)}</h3><button type="button" class="x-btn" data-act="close" aria-label="Close">${ic('x', 'sm')}</button></div><div class="mb">${body}</div><div class="mf">${foot}</div></form>`;
 function pop(anchor, html) {
-  const el = $('#pop'); el.innerHTML = html; el.classList.add('open');
+  const el = $('#pop'); el.innerHTML = fixLinks(html); el.classList.add('open');
   const r = anchor.getBoundingClientRect();
   const left = Math.min(r.right + 10, innerWidth - 350), top = r.top + 340 > innerHeight ? Math.max(10, innerHeight - el.offsetHeight - 16) : r.top;
   el.style.left = Math.max(10, left) + 'px'; el.style.top = top + 'px';
@@ -1233,9 +1319,11 @@ function personaPop(a) {
 /* ---------- render ---------- */
 function render() {
   if (!gateOpen()) { $('#app').innerHTML = gateScreen(); return; }
-  const [p0, p1, p2] = route();
-  const pages = { home: pageHome, guides: () => pageGuides(p1), living: () => pageLiving(p1), checklist: pageChecklist, ask: pageAsk, contacts: pageContacts, places: () => pagePlaces(p1, p2), buddy: pageBuddy, social: pageSocial, profile: pageProfile, manage: () => pageManage(p1) };
-  $('#app').innerHTML = shell((pages[p0] || pageHome)());
+  const [p0, p1, p2] = route(), fresh = location.hash !== lastHash; lastHash = location.hash;
+  const pages = { home: pageHome, guides: () => pageGuides(p1), living: () => pageLiving(p1), checklist: pageChecklist, ask: pageAsk, contacts: pageContacts, places: () => pagePlaces(p1, p2, fresh), buddy: pageBuddy, social: pageSocial, profile: pageProfile, manage: () => pageManage(p1) };
+  $('#app').innerHTML = fixLinks(shell((pages[p0] || pageHome)()));
+  applyTheme();
+  if (S.focus) setTimeout(focusPost, 30);
   document.title = 'Faculty Hub · ' + ({ home: 'Home', guides: 'Official guides', living: 'Living in Hanoi', checklist: 'First 90 days', ask: 'Ask a question', contacts: 'Who to contact', places: 'Places', buddy: 'Buddy programme', social: 'Social hub', profile: 'My profile', manage: 'Manage' }[p0] || 'Home');
   save();
 }
@@ -1268,8 +1356,25 @@ document.addEventListener('click', e => {
     // places
     pcat() { S.pf.cat = a.dataset.c; S.sel = null; go(S.pf.cat ? '#/places/' + S.pf.cat : '#/places'); },
     prec3() { S.pf.rec3 = !S.pf.rec3; render(); },
-    psel() { S.sel = id; const p = placeById(id); history.replaceState(null, '', '#/places/' + (S.pf.cat || 'all') + '/' + id); render(); if (p) { const el = document.querySelector(`.pl[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } },
-    pclose() { S.sel = null; history.replaceState(null, '', '#/places' + (S.pf.cat ? '/' + S.pf.cat : '')); render(); },
+    psel() { S.sel = id; render(); const el = document.querySelector(`.pl[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); },
+    pclose() { S.sel = null; render(); },
+    mapbg() { if (S.sel) { S.sel = null; render(); } },
+    keep() { },
+    goplace() { const p = placeById(id); S.pf = { cat: '', q: '', max: '', price: '', rec3: false }; go('#/places/' + p.cat + '/' + id); },
+    collapse() { S.collapsed = !S.collapsed; render(); },
+    theme() { S.theme = a.dataset.v; applyTheme(); render(); },
+    lang() { S.lang = a.dataset.v; render(); toast(S.lang === 'vi' ? 'Menu shown in Vietnamese. In the portal, the whole channel switches language.' : 'Back to English.'); },
+    call() { const n = a.dataset.n, t = a.dataset.t, digits = n.replace(/[^\d+]/g, '');
+      openModal(mshell(t, `<div class="callno">${esc(n)}</div><p class="small muted">${/^\d{3}$/.test(n) ? 'Free from any phone in Vietnam, 24 hours. Operators may speak Vietnamese only: say your address slowly, or ask a colleague to call.' : 'Save this number in your phone.'}</p>`,
+        `<button type="button" class="btn" data-act="copy" data-v="${esc(n)}">${ic('file', 'sm')}Copy number</button><a class="btn p" href="tel:${digits}">${ic('phone', 'sm')}Call</a>`)); },
+    copy() { const v = a.dataset.v; try { navigator.clipboard.writeText(v).then(() => toast('Copied ' + v), () => toast(v)); } catch (e) { toast(v); } },
+    plan() { if (id === 'hr1') { hrModal(); return; } S.focus = id; if (route()[0] === 'social') focusPost(); else go('#/social'); },
+    hrgo() { S.hrGoing = !S.hrGoing; closeModal(); toast(S.hrGoing ? 'You’re on the list. HR sends a reminder the day before.' : 'Removed from the list.'); render(); },
+    who() { whoModal(id); },
+    going() { const po = S.posts.find(x => x.id === id); openModal(mshell('Who’s going', `<p class="small muted" style="margin-top:0">${esc(planTitle(po))}</p>${[po.by, ...po.going].map(g => `<div class="queue">${avb(g, 'sm')}<div class="bd"><b>${whoName(g)}</b><span>${g === po.by ? 'Organiser' : esc(person(g).college)}</span></div></div>`).join('')}`, `<button type="button" class="btn p" data-act="close">Close</button>`)); },
+    tagf() { S.bf[a.dataset.k] = a.dataset.v; toast('Filtered by ' + a.dataset.v); render(); },
+    bclear() { S.bf = { nat: '', lang: '', college: '', interest: '', avail: true }; render(); },
+    pedit2() { profileForm(); },
     prec() { S.rec[id] = !S.rec[id]; toast(S.rec[id] ? 'Thanks! Your recommendation counts straight away.' : 'Recommendation removed.'); render(); },
     preport() {
       const p = placeById(id);
@@ -1333,7 +1438,7 @@ document.addEventListener('change', e => {
 });
 let qTimer;
 document.addEventListener('input', e => {
-  if (e.target.id === 'homeq') { S.homeQ = e.target.value; $('#homeres').innerHTML = searchResults(S.homeQ); }
+  if (e.target.id === 'homeq') { S.homeQ = e.target.value; $('#homeres').innerHTML = fixLinks(searchResults(S.homeQ)); }
   if (e.target.id === 'pq') { clearTimeout(qTimer); const v = e.target.value; qTimer = setTimeout(() => { S.pf.q = v; render(); const el = $('#pq'); el.focus(); el.setSelectionRange(v.length, v.length); }, 250); }
 });
 document.addEventListener('submit', e => {
@@ -1350,6 +1455,12 @@ document.addEventListener('submit', e => {
     toast('Posted.'); render(); return;
   }
   if (k === 'cmt') { const po = S.posts.find(x => x.id === f.dataset.id); po.comments.push([S.role, d.t]); if (po.by !== S.role) notify(po.by, `${nm(S.role)} replied to your post.`, '#/social'); render(); return; }
+  if (k === 'prof') {
+    const list = v => (v || '').split(',').map(x => x.trim()).filter(Boolean);
+    S.prof[S.role] = { langs: list(d.langs), interests: list(d.interests), area: d.area, showNat: !!d.showNat };
+    if (S.cfg[S.role]) S.cfg[S.role].showNat = !!d.showNat;
+    closeModal(); toast('Saved. Colleagues see the update straight away.'); render(); return;
+  }
   if (k === 'bcfg') { Object.assign(S.cfg[S.role], { cap: +d.cap, note: d.note, showNat: !!d.showNat }); toast('Saved. Newcomers see your updated card.'); render(); return; }
   if (k === 'bask') { S.req.push({ id: uid('rq'), seeker: 'sofia', buddy: d.id, msg: d.msg, status: 'asked', day: 0 }); notify(d.id, `${nm('sofia')} asked you to be their buddy.`, '#/buddy'); closeModal(); toast(`Request sent. ${person(d.id).first} has three days to accept.`); render(); return; }
   if (k === 'bmanual') { S.req.push({ id: uid('rq'), seeker: d.id, buddy: d.buddy, msg: 'Matched by the coordinator', status: 'confirmed', day: 0 }); notify(d.buddy, `The coordinator matched you with ${nm(d.id)}.`, '#/buddy'); closeModal(); toast('Matched and introduced.'); render(); return; }
@@ -1378,7 +1489,10 @@ function placeForm(p) {
     <p class="small muted">Same fields as the bulk-upload template. Ratings, reviews and photos stay on Google Maps.</p>
     ${p ? `<input type="hidden" name="id" value="${p.id}">` : ''}`, `<button type="button" class="btn" data-act="close">Cancel</button><button class="btn p">${p ? 'Save' : 'Add place'}</button>`, 'place'));
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); }
+});
 
 /* ---------- password gate (hosted copy only) ---------- */
 const GATE = typeof GATE_HASH === 'string' && GATE_HASH ? { hash: GATE_HASH, salt: GATE_SALT } : null;

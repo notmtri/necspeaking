@@ -141,10 +141,12 @@ def build_gated(css: str, data: str, tour: str, app: str) -> None:
 
 HUB = SRC / "hub"
 HUB_BRAND = {
-    "branded": ('const BRAND = { name: "VinUniversity", short: "VinUni", logo: "{{ASSET:mark.png}}", rail: "VINUNIVERSITY", '
-                'portal: "VinUni portal", domain: "vinuni.edu.vn", years: n => n + (n === 1 ? " year" : " years") + " at VinUni" };'),
-    "public": ('const BRAND = { name: "University", short: "Campus", logo: "", rail: "FACULTY HUB", '
-               'portal: "university portal", domain: "university.example", years: n => n + (n === 1 ? " year" : " years") + " here" };'),
+    "branded": ('const BRAND = { name: "VinUniversity", short: "VinUni", mark: "{{ASSET:vinuni-v.png}}", logo: "{{ASSET:vinuni-logo.png}}", '
+                'photo: "{{ASSET:facade.webp}}", rail: "VINUNIVERSITY", portal: "VinUni portal", portalVi: "cổng thông tin VinUni", '
+                'domain: "vinuni.edu.vn", years: n => n + (n === 1 ? " year" : " years") + " at VinUni" };'),
+    "public": ('const BRAND = { name: "University", short: "Campus", mark: "", logo: "", photo: "", rail: "FACULTY HUB", '
+               'portal: "university portal", portalVi: "cổng thông tin trường", domain: "university.example", '
+               'years: n => n + (n === 1 ? " year" : " years") + " here" };'),
 }
 
 
@@ -161,7 +163,7 @@ def build_hub() -> None:
     app = (HUB / "hub.js").read_text(encoding="utf-8")
 
     def page(brand: str, gate: str = "") -> str:
-        icon = '<link rel="icon" href="{{ASSET:mark.png}}">' if brand == "branded" else ""
+        icon = '<link rel="icon" href="{{ASSET:vinuni-v.png}}">' if brand == "branded" else ""
         html = (shell.replace("{{ICON}}", icon).replace("{{CSS}}", css).replace("{{BRAND}}", HUB_BRAND[brand])
                 .replace("{{GATE}}", gate).replace("{{ICONS}}", icons).replace("{{SHA}}", sha)
                 .replace("{{DATA}}", data).replace("{{APP}}", app))

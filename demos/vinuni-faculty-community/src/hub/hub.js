@@ -33,11 +33,14 @@ const PRICE = ['', '$', '$$', '$$$', '$$$$'];
 const PRICE_L = ['', 'Inexpensive', 'Moderate', 'Expensive', 'Very expensive'];
 const cat = id => CATS.find(c => c.id === id);
 const catShort = id => cat(id).short || cat(id).name;
-const person = id => PEOPLE.find(p => p.id === id) || { id, first: '?', last: '', tone: '#888' };
+const person = id => { const p = PEOPLE.find(x => x.id === id); if (!p) return { id, first: '?', last: '', tone: '#888' }; const o = typeof S !== 'undefined' && S.prof && S.prof[id]; return o ? { ...p, ...o } : p; };
 const nm = id => { const p = person(id); return `${p.first} ${p.last}`; };
 const nmShort = id => { const p = person(id); return `${p.first} ${p.last[0]}.`; };
 const ini = id => { const p = person(id); return (p.first[0] + (p.last[0] || '')).toUpperCase(); };
 const av = (id, cls = '') => `<span class="av ${cls}" style="background:${person(id).tone}">${ini(id)}</span>`;
+/* avatar that opens the person's card */
+const avb = (id, cls = '') => `<button class="av-b" data-act="who" data-id="${id}" aria-label="${esc(nm(id))}">${av(id, cls)}</button>`;
+const whoName = (id, short) => `<button class="linkbtn nm-b" data-act="who" data-id="${id}">${esc(short ? nmShort(id) : nm(id))}</button>`;
 const mailOf = id => `${person(id).first}.${person(id).last}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') + '@' + BRAND.domain;
 
 /* ---------- state ---------- */
@@ -55,7 +58,7 @@ function fresh() {
     notifs: NOTIFS.map(n => ({ ...n, id: uid('n'), read: false })),
     pf: { cat: '', q: '', max: '', price: '', rec3: false }, sel: null,
     bf: { nat: '', lang: '', college: '', interest: '', avail: true },
-    upload: null, kind: 'plan', open: {}, nav: {},
+    upload: null, kind: 'plan', open: {}, nav: {}, prof: {}, theme: 'light', lang: 'en', collapsed: false, hrGoing: false,
   };
 }
 let S = load();
@@ -90,19 +93,22 @@ const freeOf = id => Math.max(0, (cfgOf(id).cap || 0) - loadOf(id));
 const volunteers = () => PEOPLE.filter(p => cfgOf(p.id).on && p.id !== S.role);
 function matchTags(seeker, b) {
   const s = person(seeker), out = [];
-  if (b.college === s.college) out.push(['Same college', true]);
-  b.langs.forEach(l => out.push([l, s.langs.includes(l) && l !== 'English']));
-  b.interests.forEach(i => out.push([i, s.interests.includes(i)]));
-  if (cfgOf(b.id).showNat && b.nat) out.push([b.nat, b.nat === s.nat]);
+  if (b.college === s.college) out.push(['Same college', true, 'college', b.college]);
+  b.langs.forEach(l => out.push([l, s.langs.includes(l) && l !== 'English', 'lang', l]));
+  b.interests.forEach(i => out.push([i, s.interests.includes(i), 'interest', i]));
+  if (cfgOf(b.id).showNat && b.nat) out.push([b.nat, b.nat === s.nat, 'nat', b.nat]);
   out.push([b.area, b.area === s.area]);
   return out;
 }
 const matchScore = (seeker, b) => matchTags(seeker, b).filter(t => t[1]).length;
 
 /* ---------- routing ---------- */
-function route() { const h = location.hash.replace(/^#\/?/, '') || 'home'; return h.split('/'); }
-function go(h) { if (location.hash === h) render(); else location.hash = h; }
-window.addEventListener('hashchange', () => { closeSide(); render(); window.scrollTo(0, 0); });
+function route() { const h = location.hash.replace(/^#\/?/, '') || 'home'; return h.split(/[\/-]/); }
+const toHash = h => '#' + String(h).replace(/^#\/?/, '').replace(/\//g, '-');
+const fixLinks = html => html.replace(/(href|data-go)="#\/([^"]*)"/g, (m, a, x) => `${a}="#${x.replace(/\//g, '-')}"`);
+function go(h) { h = toHash(h); if (location.hash === h || (h === '#home' && !location.hash)) render(); else location.hash = h; }
+let lastHash = null, keepScroll = false;
+window.addEventListener('hashchange', () => { closeSide(); closeModal(); render(); if (!keepScroll) window.scrollTo(0, 0); keepScroll = false; });
 
 /* ---------- shell ---------- */
 const NAV = () => {
@@ -123,21 +129,21 @@ function shell(content) {
   const unread = myNotifs().filter(n => !n.read).length;
   const nav = NAV().map(([g, its]) => {
     const closed = g && S.nav[g];
-    return `${g ? `<button class="nav-grp ${closed ? 'closed' : ''}" data-act="grp" data-g="${esc(g)}">${esc(g)}${ic('chev', 'sm')}</button>` : ''}
-    ${closed ? '' : its.map(([h, l, i, c]) => `<a class="nav-a ${cur === h ? 'on' : ''}" href="#/${h}">${ic(i)}${esc(l)}${c ? `<span class="cnt">${c}</span>` : ''}</a>`).join('')}`;
+    return `${g ? `<button class="nav-grp ${closed ? 'closed' : ''}" data-act="grp" data-g="${esc(g)}">${esc(tr(g))}${ic('chev', 'sm')}</button>` : ''}
+    ${closed ? '' : its.map(([h, l, i, c]) => `<a class="nav-a ${cur === h ? 'on' : ''}" href="#/${h}">${ic(i)}${esc(tr(l))}${c ? `<span class="cnt">${c}</span>` : ''}</a>`).join('')}`;
   }).join('');
-  return `<div class="shell">
+  return `<div class="shell ${S.collapsed ? 'collapsed' : ''}">
   <aside class="rail" aria-label="Portal">
-    <div class="mark">${BRAND.logo ? `<img src="${BRAND.logo}" alt="${esc(BRAND.name)}">` : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9l15 22L35 9h-7l-8 12-8-12z" fill="#fff"/></svg>`}</div>
-    <button class="rail-btn" title="Collapse menu" data-act="noop">${ic('panel')}</button>
+    <a class="mark ${BRAND.mark ? 'img' : ''}" href="#/home" title="Home">${BRAND.mark ? `<img src="${BRAND.mark}" alt="${esc(BRAND.name)}">` : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 9l15 22L35 9h-7l-8 12-8-12z" fill="#fff"/></svg>`}</a>
+    <button class="rail-btn ${S.collapsed ? 'on' : ''}" title="${S.collapsed ? 'Show menu' : 'Hide menu'}" data-act="collapse" aria-pressed="${S.collapsed}">${ic('panel')}</button>
     <button class="rail-btn" title="Notifications" data-act="bell" id="bell">${ic('bell')}${unread ? `<span class="dot">${unread}</span>` : ''}</button>
     <button class="rail-btn" title="Channels" data-act="apps" id="apps">${ic('grid')}</button>
     <div class="brand-v">${esc(BRAND.rail)}</div>
-    <div class="modes"><span class="on">${ic('sun', 'sm')}</span><span>${ic('moon', 'sm')}</span></div>
-    <div class="modes"><span>VI</span><span class="on">EN</span></div>
+    <div class="modes" role="group" aria-label="Theme"><button class="${S.theme !== 'dark' ? 'on' : ''}" data-act="theme" data-v="light" title="Light">${ic('sun', 'sm')}</button><button class="${S.theme === 'dark' ? 'on' : ''}" data-act="theme" data-v="dark" title="Dark">${ic('moon', 'sm')}</button></div>
+    <div class="modes" role="group" aria-label="Language"><button class="${S.lang === 'vi' ? 'on' : ''}" data-act="lang" data-v="vi" title="Tiếng Việt">VI</button><button class="${S.lang !== 'vi' ? 'on' : ''}" data-act="lang" data-v="en" title="English">EN</button></div>
   </aside>
   <aside class="side" id="side">
-    <div class="side-h"><h1>Faculty Hub</h1><small>A channel of the ${esc(BRAND.portal)}</small></div>
+    <div class="side-h">${BRAND.logo ? `<img class="logo" src="${BRAND.logo}" alt="${esc(BRAND.name)}">` : ''}<h1>Faculty Hub</h1><small>${S.lang === 'vi' ? 'Một kênh của ' + esc(BRAND.portalVi) : 'A channel of the ' + esc(BRAND.portal)}</small></div>
     <nav>${nav}</nav>
     <div class="demo-hint">Demo · click to switch persona</div>
     <button class="me-card" data-act="persona" id="mecard">${av(S.role)}<span><span class="nm">${esc(nm(S.role))}</span><span class="rl">${esc(roleLabel(S.role))}</span></span><span class="sw">${ic('swap', 'sm')}</span></button>
@@ -149,6 +155,8 @@ function shell(content) {
 </div>
 <button class="demo-pill" data-act="persona" id="pill">${av(S.role)}${esc(person(S.role).first)} · switch</button>`;
 }
+const VI = { Dashboard: 'Trang chủ', 'My profile': 'Hồ sơ của tôi', 'Information hub': 'Thông tin', 'Official guides': 'Hướng dẫn chính thức', Places: 'Địa điểm', 'Living in Hanoi': 'Sống ở Hà Nội', 'First 90 days': '90 ngày đầu', 'Ask a question': 'Đặt câu hỏi', 'Who to contact': 'Liên hệ', Community: 'Cộng đồng', 'Buddy programme': 'Chương trình bạn đồng hành', 'Social hub': 'Mạng xã hội', Manage: 'Quản lý', 'Bulk upload': 'Tải lên hàng loạt', 'Buddy matches': 'Ghép bạn đồng hành', Reports: 'Báo cáo', Home: 'Trang chủ' };
+const tr = t => S.lang === 'vi' && VI[t] ? VI[t] : t;
 const roleLabel = id => id === 'admin' ? 'Hub admin · Faculty Affairs' : id === 'sofia' ? 'New faculty · arrived 12 days ago' : 'Faculty · volunteer buddy';
 
 /* ---------- pages ---------- */
@@ -161,10 +169,10 @@ function pageHome() {
   else if (r === 'james') { const n = buddyBadge(); kicker = `${fmtShort(0)} · ${BRAND.years(p.years)}`; cta = n ? `<button class="cta" data-go="#/buddy">${n} newcomer asked you</button>` : `<button class="cta" data-go="#/social">${plans.length} plans this week</button>`; }
   else { kicker = `${fmtShort(0)} · Faculty Affairs`; cta = `<button class="cta" data-go="#/manage/reports">${openReports().length + adminBuddyCount()} items to review</button>`; }
   const q = S.homeQ || '';
-  return `<div class="page-h"><h2>Home</h2></div>
+  return `<div class="page-h"><h2>${tr('Home')}</h2></div>
   <div class="grid g-main">
     <div class="stack">
-      <section class="hero"><div class="title">Welcome to Hanoi</div><div class="k">${esc(kicker)}</div><h3>Hello, ${esc(nm(r))}. ${r === 'sofia' ? 'Glad you’re here' : 'Welcome back'}</h3>${cta}</section>
+      <section class="hero ${BRAND.photo ? 'photo' : ''}"${BRAND.photo ? ` style="--photo:url(${BRAND.photo})"` : ''}><div class="title">Welcome to Hanoi</div><div class="k">${esc(kicker)}</div><h3>Hello, ${esc(nm(r))}. ${r === 'sofia' ? 'Glad you’re here' : 'Welcome back'}</h3>${cta}</section>
       <section class="card"><div class="card-b">
         <div class="search">${ic('search')}<input class="input" id="homeq" placeholder="Search guides, places and contacts: “work permit”, “dentist”, “Wi-Fi”" value="${esc(q)}" autocomplete="off"></div>
         <div id="homeres">${q ? searchResults(q) : ''}</div>
@@ -177,7 +185,7 @@ function pageHome() {
           ${qtile('book', '#FCEFE3', '#D9822B', 'Schools & childcare', `${countCat('schools')} places`, '#/places/schools')}
         </div></div></section>
       <section class="card"><div class="card-h"><h3>Coming up</h3><span class="date">${ddmm(0)}/${dayAt(0).getFullYear()}</span><span class="sp"></span><a href="#/social">See more</a></div>
-        <div class="card-b tight">${plans.map(po => `<div class="cal-row" data-go="#/social">
+        <div class="card-b tight">${plans.map(po => `<div class="cal-row" data-act="plan" data-id="${po.id}" role="button" tabindex="0">
           <div class="tm">${ddmm(po.at[0])}<small>${esc(po.at[1])}</small></div><div class="bar"></div>
           <div class="ttl">${esc(planTitle(po))}<small>${esc(po.place)} · ${po.going.length} going</small></div><span class="pill">${po.hr ? 'HR event' : 'Plan'}</span></div>`).join('') || '<div class="empty">No plans yet.</div>'}</div></section>
     </div>
@@ -193,7 +201,7 @@ function pageHome() {
   </div>`;
 }
 const qtile = (i, bg, fg, t, s, h) => `<button class="qtile" data-go="${h}"><span class="ico" style="background:${bg};color:${fg}">${ic(i)}</span><span><b>${esc(t)}</b><span>${esc(s)}</span></span></button>`;
-const hot = (i, t, n, em) => `<div class="tile ${em ? 'em' : ''}">${ic(i, 'sm')}<b>${esc(t)}</b><span>${esc(n)}</span></div>`;
+const hot = (i, t, n, em) => `<button class="tile ${em ? 'em' : ''}" data-act="call" data-t="${esc(t)}" data-n="${esc(n)}">${ic(i, 'sm')}<b>${esc(t)}</b><span>${esc(n)}</span></button>`;
 const countCat = c => livePlaces().filter(p => p.cat === c).length;
 const planTitle = po => po.title || po.text.split(/[.:;]/)[0];
 function upcoming() {
@@ -206,7 +214,7 @@ function buddySummary() {
   if (r === 'sofia') {
     const q = activeReq('sofia');
     const body = !q ? `<p class="small" style="margin:0 0 12px">Volunteers who have been here at least six months help newcomers settle in. Choose one from the list.</p><a class="btn p sm" href="#/buddy">Choose a buddy</a>`
-      : `<div class="row">${av(q.buddy, 'sm')}<span><b>${esc(nm(q.buddy))}</b> (${esc(person(q.buddy).college)})<br><span class="small muted">${q.status === 'confirmed' ? 'Confirmed · say hello!' : q.status === 'accepted' ? 'Accepted · waiting for the coordinator' : 'Asked · waiting for a reply'}</span></span></div>`;
+      : `<div class="row">${avb(q.buddy, 'sm')}<span><b>${whoName(q.buddy)}</b> (${esc(person(q.buddy).college)})<br><span class="small muted">${q.status === 'confirmed' ? 'Confirmed · say hello!' : q.status === 'accepted' ? 'Accepted · waiting for the coordinator' : 'Asked · waiting for a reply'}</span></span></div>`;
     return `<section class="card"><div class="card-h"><h3>Your buddy</h3></div><div class="card-b">${body}</div></section>`;
   }
   const asks = S.req.filter(q => q.buddy === r && q.status === 'asked'), mine = S.req.filter(q => q.buddy === r && ['accepted', 'confirmed'].includes(q.status));
@@ -313,9 +321,8 @@ function filteredPlaces() {
   return livePlaces().filter(p => (!f.cat || p.cat === f.cat) && (!t || [p.name, p.type, p.area, catShort(p.cat)].some(s => s.toLowerCase().includes(t)))
     && (!f.max || p.min <= +f.max) && (!f.price || p.price <= +f.price) && (!f.rec3 || p.recs >= 3)).sort((a, b) => b.recs - a.recs);
 }
-function pagePlaces(catId, sel) {
-  if (catId !== undefined) S.pf.cat = CATS.some(c => c.id === catId) ? catId : '';
-  if (sel) S.sel = sel;
+function pagePlaces(catId, sel, fresh) {
+  if (fresh) { S.pf.cat = CATS.some(c => c.id === catId) ? catId : ''; S.sel = sel || null; }
   const list = filteredPlaces(), p = S.sel ? placeById(S.sel) : null;
   const f = S.pf;
   return `<div class="crumb">Information hub</div><div class="page-h"><h2>Places colleagues recommend</h2><span class="sub">Ocean Park, Gia Lâm and Long Biên</span><span class="sp"></span><button class="btn sm" data-act="suggest">${ic('plus', 'sm')}Suggest a place</button></div>
@@ -330,9 +337,9 @@ function pagePlaces(catId, sel) {
     </div>
     <div class="res">${list.map(x => `<button class="pl ${S.sel === x.id ? 'sel' : ''}" data-act="psel" data-id="${x.id}"><b>${esc(x.name)}</b><span class="m"><span class="rec">${ic('heart', 'sm')}${x.recs} faculty</span><span>${PRICE[x.price]}</span><span>${x.offMap ? (x.cat === 'transport' ? 'App / service' : esc(x.addr)) : x.min + ' min'}</span><span>${esc(x.type)}</span></span></button>`).join('') || '<div class="empty">No places match. Try fewer filters, or suggest one.</div>'}
     <p class="small muted">${list.length} place${list.length === 1 ? '' : 's'}. Public schools are not listed: lessons there are in Vietnamese.</p></div></div>
-    <div class="map" id="map">${mapSvg()}
+    <div class="map" id="map" data-act="mapbg">${mapSvg()}
       ${list.filter(x => !x.offMap).map(x => `<button class="pin ${S.sel === x.id ? 'sel' : ''}" style="left:${x.x}%;top:${x.y}%" data-act="psel" data-id="${x.id}" title="${esc(x.name)}"><span class="h" style="background:${cat(x.cat).color}">${x.recs}</span><span class="t"></span></button>`).join('')}
-      <div class="campus" style="left:77%;top:86%">${esc(BRAND.short)}</div>
+      <div class="campus" style="left:77%;top:86%">${esc(BRAND.short)} campus</div>
       ${p ? placeCard(p) : ''}
       <div class="legend"><span>Numbers show how many colleagues recommend each place. Map service provided by IT.</span></div>
     </div>
@@ -353,7 +360,7 @@ function mapSvg() {
 function placeCard(p) {
   const c = cat(p.cat), mine = !!S.rec[p.id];
   const gq = encodeURIComponent(p.name + ', ' + p.addr);
-  return `<div class="pcard" role="dialog" aria-label="${esc(p.name)}"><div class="hd"><button class="x" data-act="pclose" aria-label="Close">${ic('x', 'sm')}</button>
+  return `<div class="pcard" role="dialog" aria-label="${esc(p.name)}" data-act="keep"><div class="hd"><button class="x" data-act="pclose" aria-label="Close">${ic('x', 'sm')}</button>
     <div class="cat" style="color:${c.color}">${esc(c.name)} · ${esc(p.type)}</div><h4>${esc(p.name)}</h4>
     <div class="r"><span class="rec">${ic('heart', 'sm')}Recommended by ${p.recs} faculty</span></div>
     <div class="r"><span>${esc(p.addr)}</span></div>
@@ -384,12 +391,13 @@ function buddyList() {
     <select class="${f.college ? 'on' : ''}" data-act="bf" data-k="college" aria-label="College">${opts('College', vols.map(b => b.college))}</select>
     <select class="${f.interest ? 'on' : ''}" data-act="bf" data-k="interest" aria-label="Interests">${opts('Interests', vols.flatMap(b => b.interests))}</select>
     <button class="chip ${f.avail ? 'on' : ''}" data-act="bavail">${f.avail ? ic('check', 'sm') : ''}Available only</button></div>
-  <div class="note-box" style="margin-bottom:18px">Buddies are volunteers who have been here at least six months. Ask one; they have three days to accept, then the buddy coordinator confirms and introduces you. Green tags are what you have in common.</div>
-  <div class="bgrid">${list.map(b => { const free = freeOf(b.id); return `<div class="bud"><div class="top">${av(b.id)}<div><div class="nm">${esc(nmShort(b.id))}</div><div class="sb">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div></div></div>
-    <div class="tags">${matchTags(seeker, b).map(([t, m]) => `<span class="tg ${m ? 'm' : ''}">${esc(t)}</span>`).join('')}</div>
+  ${f.nat || f.lang || f.college || f.interest ? `<div class="row" style="margin:-6px 0 14px"><span class="small muted">Filtered</span><button class="btn sm" data-act="bclear">${ic('x', 'sm')}Clear filters</button></div>` : ''}<div class="note-box" style="margin-bottom:18px">Buddies are volunteers who have been here at least six months. Ask one; they have three days to accept, then the buddy coordinator confirms and introduces you. Green tags are what you have in common.</div>
+  <div class="bgrid">${list.map(b => { const free = freeOf(b.id); return `<div class="bud" data-act="who" data-id="${b.id}" role="button" tabindex="0" aria-label="About ${esc(nm(b.id))}"><div class="top">${av(b.id)}<div><div class="nm">${esc(nmShort(b.id))}</div><div class="sb">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div></div></div>
+    <div class="tags">${matchTags(seeker, b).map(tagHtml).join('')}</div>
     <q>${esc(cfgOf(b.id).note || '')}</q>
     <div class="ft"><span>${free} of ${cfgOf(b.id).cap} place${cfgOf(b.id).cap === 1 ? '' : 's'} free</span><button class="btn dark sm" data-act="bask" data-id="${b.id}" ${free ? '' : 'disabled'}>Ask ${esc(b.first)}</button></div></div>`; }).join('') || '<div class="empty">No volunteers match these filters.</div>'}</div>`;
 }
+const tagHtml = ([t, m, k, v]) => k ? `<button class="tg ${m ? 'm' : ''}" data-act="tagf" data-k="${k}" data-v="${esc(v)}" title="Show buddies with ${esc(v)}">${esc(t)}</button>` : `<span class="tg ${m ? 'm' : ''}">${esc(t)}</span>`;
 const keyOf = k => ({ Nationality: 'nat', Language: 'lang', College: 'college', Interests: 'interest' }[k]);
 function buddyStatus(q) {
   const b = person(q.buddy), st = q.status;
@@ -397,7 +405,7 @@ function buddyStatus(q) {
   const idx = st === 'asked' ? 1 : st === 'accepted' ? 2 : 4;
   return `<div class="crumb">Community</div><div class="page-h"><h2>Your buddy</h2></div>
   <div class="grid g-main"><div class="stack">
-    <section class="card"><div class="card-b" style="padding:22px 24px"><div class="row">${av(b.id, 'lg')}<div><div style="font-size:21px;font-weight:700">${esc(nm(b.id))}</div><div class="muted">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div>
+    <section class="card"><div class="card-b" style="padding:22px 24px"><div class="row">${avb(b.id, 'lg')}<div><div style="font-size:21px;font-weight:700">${whoName(b.id)}</div><div class="muted">${esc(b.college)} · ${esc(b.title)} · ${esc(BRAND.years(b.years))}</div>
       <div class="tags">${matchTags('sofia', b).filter(t => t[1]).map(([t]) => `<span class="tg m">${esc(t)}</span>`).join('')}</div></div></div>
       ${st === 'confirmed' ? `<div class="kv mt"><div><small>Email</small><span><a href="mailto:${mailOf(b.id)}">${mailOf(b.id)}</a></span></div><div><small>Suggested first step</small><span>Coffee on campus this week</span></div></div>
         <div class="row mt"><a class="btn p" href="mailto:${mailOf(b.id)}">${ic('mail', 'sm')}Say hello</a><a class="btn" href="#/social">Find a plan to join together</a></div>`
@@ -410,10 +418,10 @@ function buddyVolunteer() {
   const asks = S.req.filter(q => q.buddy === r && q.status === 'asked'), mine = S.req.filter(q => q.buddy === r && ['accepted', 'confirmed'].includes(q.status));
   return `<div class="crumb">Community</div><div class="page-h"><h2>Buddy programme</h2></div>
   <div class="grid g-main"><div class="stack">
-    <section class="card"><div class="card-h"><h3>Requests</h3></div><div class="card-b tight">${asks.map(q => `<div class="queue">${av(q.seeker)}<div class="bd"><b>${esc(nm(q.seeker))}</b><span>${esc(person(q.seeker).college)} · ${esc(person(q.seeker).title)} · arrived ${-person(q.seeker).joined} days ago</span><div class="cmt mt">“${esc(q.msg)}”</div><div class="small muted mt">Expires in ${3 + q.day} days if you don’t answer</div></div>
+    <section class="card"><div class="card-h"><h3>Requests</h3></div><div class="card-b tight">${asks.map(q => `<div class="queue">${avb(q.seeker)}<div class="bd"><b>${whoName(q.seeker)}</b><span>${esc(person(q.seeker).college)} · ${esc(person(q.seeker).title)} · arrived ${-person(q.seeker).joined} days ago</span><div class="cmt mt">“${esc(q.msg)}”</div><div class="small muted mt">Expires in ${3 + q.day} days if you don’t answer</div></div>
       <div class="row"><button class="btn p sm" data-act="baccept" data-id="${q.id}">Accept</button><button class="btn sm" data-act="bdecline" data-id="${q.id}">Decline</button></div></div>`).join('') || '<div class="empty">No requests right now.</div>'}</div></section>
-    <section class="card"><div class="card-h"><h3>Your newcomers</h3></div><div class="card-b tight">${mine.map(q => `<div class="queue">${av(q.seeker)}<div class="bd"><b>${esc(nm(q.seeker))}</b><span>${q.status === 'confirmed' ? 'Confirmed · <a href="mailto:' + mailOf(q.seeker) + '">' + mailOf(q.seeker) + '</a>' : 'You accepted · waiting for the coordinator'}</span></div></div>`).join('') || '<div class="empty">None yet.</div>'}</div></section>
-    <section class="card"><div class="card-h"><h3>New colleagues who arrived recently</h3></div><div class="card-b tight">${PEOPLE.filter(x => x.isNew).map(x => `<div class="queue">${av(x.id, 'sm')}<div class="bd"><b>${esc(nm(x.id))}</b><span>${esc(x.college)} · arrived ${-x.joined} days ago${activeReq(x.id) ? ' · has a buddy' : ''}</span></div></div>`).join('')}<p class="small muted">From the staff directory: start dates only. Newcomers choose their buddy; you can say hello in the social hub.</p></div></section>
+    <section class="card"><div class="card-h"><h3>Your newcomers</h3></div><div class="card-b tight">${mine.map(q => `<div class="queue">${avb(q.seeker)}<div class="bd"><b>${whoName(q.seeker)}</b><span>${q.status === 'confirmed' ? 'Confirmed · <a href="mailto:' + mailOf(q.seeker) + '">' + mailOf(q.seeker) + '</a>' : 'You accepted · waiting for the coordinator'}</span></div></div>`).join('') || '<div class="empty">None yet.</div>'}</div></section>
+    <section class="card"><div class="card-h"><h3>New colleagues who arrived recently</h3></div><div class="card-b tight">${PEOPLE.filter(x => x.isNew).map(x => `<div class="queue">${avb(x.id, 'sm')}<div class="bd"><b>${whoName(x.id)}</b><span>${esc(x.college)} · arrived ${-x.joined} days ago${activeReq(x.id) ? ' · has a buddy' : ''}</span></div></div>`).join('')}<p class="small muted">From the staff directory: start dates only. Newcomers choose their buddy; you can say hello in the social hub.</p></div></section>
   </div>
   <div class="stack"><section class="card"><div class="card-h"><h3>I’m happy to be a buddy</h3><span class="sp"></span><label class="switch"><input type="checkbox" data-act="bon" ${c.on ? 'checked' : ''}><span></span></label></div>
     <form class="card-b" data-form="bcfg">
@@ -437,21 +445,45 @@ function pageSocial() {
     </form>
     ${posts.map(postHtml).join('')}
   </section>
-  <div class="stack"><section class="card"><div class="card-h"><h3>Coming up</h3></div>${upcoming().map(po => `<div class="side-it">${esc(planTitle(po))}<small>${fmtShort(po.at[0])} · ${po.hr ? 'organised by HR · ' : ''}${po.going.length} going${po.spots ? ` · ${Math.max(0, po.spots - po.going.length - 1)} spots left` : ''}</small></div>`).join('')}</section>
+  <div class="stack"><section class="card"><div class="card-h"><h3>Coming up</h3></div>${upcoming().map(po => `<div class="side-it" data-act="plan" data-id="${po.id}" role="button" tabindex="0">${esc(planTitle(po))}<small>${fmtShort(po.at[0])} · ${po.hr ? 'organised by HR · ' : ''}${po.going.length} going${po.spots ? ` · ${Math.max(0, po.spots - po.going.length - 1)} spots left` : ''}</small></div>`).join('')}</section>
     <section class="card"><div class="card-h"><h3>Community rules</h3></div><div class="card-b small muted">Posts are visible to faculty only. Be kind; no selling or advertising. Plans are personal, not university events. Anyone can report a post; the hub team reviews reports within one working day.</div></section></div></div>`;
 }
 const isoAt = n => { const d = dayAt(n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const placeLink = name => { const p = livePlaces().find(x => x.name === name); return p ? `<button class="linkbtn" data-act="goplace" data-id="${p.id}">${esc(name)}</button>` : esc(name); };
+function focusPost() { const el = S.focus && document.getElementById('post-' + S.focus); S.focus = null; if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); } }
+function hrModal() {
+  const po = upcoming().find(x => x.id === 'hr1');
+  openModal(mshell(po.title, `<span class="badge-src">${ic('shield', 'sm')}Organised by HR</span><div class="kv mt"><div><small>When</small><span>${fmtShort(po.at[0])}, ${po.at[1]}</span></div><div><small>Where</small><span>${esc(po.place)}</span></div><div><small>Going</small><span>${po.going.length + (S.hrGoing ? 1 : 0)} colleagues</span></div><div><small>Families</small><span>Partners and children welcome</span></div></div><p class="small muted">An official event: HR posts these, faculty can’t edit them.</p>`,
+    `<button type="button" class="btn" data-act="close">Close</button><button type="button" class="btn ${S.hrGoing ? 'rec-on' : 'p'}" data-act="hrgo">${S.hrGoing ? 'You’re going · cancel' : 'I’m going'}</button>`));
+}
+function whoModal(id) {
+  const p = person(id), c = cfgOf(id), vol = c.on, free = freeOf(id), seeker = S.role === 'sofia' && !activeReq('sofia');
+  const posts = S.posts.filter(x => x.by === id && !S.hiddenPosts[x.id]);
+  openModal(mshell(nm(id), `<div class="row">${av(id, 'lg')}<div><div style="font-size:19px;font-weight:700">${esc(nm(id))}</div><div class="muted">${esc(p.college)} · ${esc(p.title || '')}</div><div class="small muted">${p.isNew ? `Arrived ${-p.joined} days ago` : p.years ? esc(BRAND.years(p.years)) : ''}</div></div></div>
+    <div class="kv mt"><div><small>Languages</small><span>${esc((p.langs || []).join(', ') || '–')}</span></div><div><small>Interests</small><span>${esc((p.interests || []).join(', ') || '–')}</span></div><div><small>Area</small><span>${esc(p.area || '–')}</span></div>${(c.showNat || p.showNat) && p.nat ? `<div><small>Nationality</small><span>${esc(p.nat)}</span></div>` : ''}<div><small>Email</small><span>${esc(mailOf(id))}</span></div><div><small>Buddy</small><span>${vol ? `Volunteer · ${free} of ${c.cap} places free` : p.isNew ? (activeReq(id) ? 'Has a buddy' : 'Looking for a buddy') : 'Not volunteering'}</span></div></div>
+    ${c.note ? `<div class="cmt mt">“${esc(c.note)}”</div>` : ''}${posts.length ? `<div class="small muted mt">${posts.length} post${posts.length === 1 ? '' : 's'} in the social hub</div>` : ''}`,
+    `<button type="button" class="btn" data-act="copy" data-v="${esc(mailOf(id))}">${ic('mail', 'sm')}Copy email</button>${seeker && vol && free && id !== S.role ? `<button type="button" class="btn p" data-act="bask" data-id="${id}">Ask ${esc(p.first)} to be your buddy</button>` : `<button type="button" class="btn p" data-act="close">Done</button>`}`));
+}
+function profileForm() {
+  const p = me(), c = cfgOf(p.id);
+  const areas = ['Ocean Park', 'Gia Lâm (other)', 'Long Biên', 'Central Hanoi', 'Tây Hồ'];
+  openModal(mshell('Edit what colleagues see', `<div class="fld"><label>Languages</label><input class="input" name="langs" value="${esc((p.langs || []).join(', '))}"><div class="hint">Separate with commas</div></div>
+    <div class="fld"><label>Interests</label><input class="input" name="interests" value="${esc((p.interests || []).join(', '))}"><div class="hint">Separate with commas. These help newcomers find a buddy who shares them.</div></div>
+    <div class="fld"><label>Where you live</label><select class="input" name="area">${areas.map(x => `<option ${p.area === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    ${p.nat ? `<label class="row small"><input type="checkbox" name="showNat" ${c.showNat || p.showNat ? 'checked' : ''}> Show my nationality (${esc(p.nat)}) to colleagues</label>` : ''}`,
+    `<button type="button" class="btn" data-act="close">Cancel</button><button class="btn p">Save</button>`, 'prof'));
+}
 function postHtml(po) {
   const mine = po.going && po.going.includes(S.role), own = po.by === S.role;
   const left = po.spots ? po.spots - po.going.length - 1 : 0;
   const open = S.open[po.id];
-  return `<article class="post">${av(po.by)}<div>
-    <div class="who"><b>${esc(nmShort(po.by))}</b> · ${esc(person(po.by).college)} · ${ago(po.ago)}<span class="sp"></span>${own ? '' : `<button class="linkbtn" data-act="report" data-id="${po.id}" title="Report">${ic('flag', 'sm')}</button>`}</div>
+  return `<article class="post" id="post-${po.id}">${avb(po.by)}<div>
+    <div class="who"><b>${whoName(po.by, true)}</b> · ${esc(person(po.by).college)} · ${ago(po.ago)}<span class="sp"></span>${own ? '' : `<button class="linkbtn" data-act="report" data-id="${po.id}" title="Report">${ic('flag', 'sm')}</button>`}</div>
     <p><span class="kind k-${po.kind}">${po.kind}</span>${esc(po.text)}</p>
-    ${po.kind === 'plan' ? `<div class="when"><span>${ic('calendar', 'sm')}${fmtShort(po.at[0])}, ${esc(po.at[1])}</span><span>${ic('pin', 'sm')}${esc(po.place)}</span><span>${ic('users', 'sm')}${po.going.length + 1} of ${po.spots}</span></div>` : ''}
+    ${po.kind === 'plan' ? `<div class="when"><span>${ic('calendar', 'sm')}${fmtShort(po.at[0])}, ${esc(po.at[1])}</span><span>${ic('pin', 'sm')}${placeLink(po.place)}</span><span>${ic('users', 'sm')}${po.going.length + 1} of ${po.spots}</span></div>` : ''}
     <div class="acts">${po.kind === 'plan' ? (own ? '<span class="pill green">Your plan</span>' : mine ? `<button class="btn sm rec-on" data-act="join" data-id="${po.id}">${ic('check', 'sm')}You’re in · leave</button>` : `<button class="btn dark sm" data-act="join" data-id="${po.id}" ${left > 0 ? '' : 'disabled'}>${left > 0 ? 'I’m in' : 'Full'}</button>`) : `<button class="btn sm" data-act="cmts" data-id="${po.id}">${po.kind === 'question' ? 'Answer' : 'Reply'}</button>`}
-      ${po.going && po.going.length ? `<span class="faces">${po.going.slice(0, 4).map(g => av(g, 'xs')).join('')}</span><span>${po.going.length} going</span>` : ''}
-      <span class="sp"></span>${po.place && po.kind !== 'plan' ? `<span>Linked place: ${esc(po.place)}</span>` : ''}<button class="linkbtn" data-act="cmts" data-id="${po.id}">${po.comments.length} comment${po.comments.length === 1 ? '' : 's'}</button></div>
+      ${po.going && po.going.length ? `<button class="faces linkbtn" data-act="going" data-id="${po.id}" title="Who’s going">${po.going.slice(0, 4).map(g => av(g, 'xs')).join('')}<span>${po.going.length} going</span></button>` : ''}
+      <span class="sp"></span>${po.place && po.kind !== 'plan' ? `<span>Linked place: ${placeLink(po.place)}</span>` : ''}<button class="linkbtn" data-act="cmts" data-id="${po.id}">${po.comments.length} comment${po.comments.length === 1 ? '' : 's'}</button></div>
     ${open ? `<div class="comments">${po.comments.map(([w, t]) => `<div class="cmt"><b>${esc(nmShort(w))}</b> ${esc(t)}</div>`).join('')}<form class="row" data-form="cmt" data-id="${po.id}"><input class="input" name="t" placeholder="Write a reply…" required style="flex:1"><button class="btn sm">Reply</button></form></div>` : ''}
   </div></article>`;
 }
@@ -466,7 +498,7 @@ function pageProfile() {
       <div class="kv" style="grid-template-columns:1fr"><div><small>College / unit</small><span>${esc(p.college)}</span></div><div><small>Title</small><span>${esc(p.title)}</span></div><div><small>Start date</small><span>${fmt(p.joined || -400)}</span></div></div>
       <p class="small muted">From the staff directory. To change these, contact HR.</p></div></section>
     <section class="card"><div class="card-b" style="padding:24px">
-      <div class="sec-t">${ic('users', 'sm')}Shown to colleagues in the Faculty Hub</div>
+      <div class="sec-t">${ic('users', 'sm')}Shown to colleagues in the Faculty Hub<span class="sp"></span><button class="btn sm" data-act="pedit2">${ic('edit', 'sm')}Edit</button></div>
       <div class="kv"><div><small>Languages</small><span>${esc((p.langs || []).join(', ') || '–')}</span></div><div><small>Interests</small><span>${esc((p.interests || []).join(', ') || '–')}</span></div><div><small>Area</small><span>${esc(p.area || '–')}</span></div><div><small>Nationality</small><span>${p.nat ? esc(p.nat) + (p.showNat || cfgOf(p.id).showNat ? '' : ' · <span class="muted">hidden from colleagues</span>') : '–'}</span></div></div>
       <div class="note-box mt">Nationality is optional and shown only if you agree. You can change these at any time.</div>
       ${p.buddy || p.isNew ? `<div class="sec-t mt" style="margin-top:22px">${ic('link', 'sm')}Buddy programme</div><p class="small">${p.isNew ? 'You can choose a buddy until day 90.' : cfgOf(p.id).on ? `Volunteering · up to ${cfgOf(p.id).cap} newcomers` : 'Not volunteering'} · <a href="#/buddy">Open</a></p>` : ''}
@@ -519,7 +551,7 @@ function manageBuddies() {
   return `<div class="grid g-2"><section class="card"><div class="card-h"><h3>Waiting for you to confirm</h3></div><div class="card-b tight">
     ${pend.map(r => `<div class="queue"><span class="faces">${av(r.seeker, 'sm')}${av(r.buddy, 'sm')}</span><div class="bd"><b>${esc(nm(r.seeker))} ↔ ${esc(nm(r.buddy))}</b><span>${esc(person(r.buddy).first)} accepted · ${matchTags(r.seeker, person(r.buddy)).filter(t => t[1]).map(t => t[0]).join(', ') || 'no tags in common'}</span></div><button class="btn p sm" data-act="bconfirm" data-id="${r.id}">Confirm</button></div>`).join('') || '<div class="empty">Nothing to confirm.</div>'}</div></section>
   <section class="card"><div class="card-h"><h3>Newcomers without a buddy</h3></div><div class="card-b tight">
-    ${without.map(p => { const d = -p.joined; return `<div class="queue">${av(p.id, 'sm')}<div class="bd"><b>${esc(nm(p.id))}</b><span>${esc(p.college)} · day ${d}${d > 7 ? ' · <b style="display:inline;color:var(--red)">over 7 days: match by hand</b>' : ''}</span></div><button class="btn sm" data-act="bmanual" data-id="${p.id}">Match</button></div>`; }).join('') || '<div class="empty">Every newcomer has a buddy.</div>'}</div></section></div>
+    ${without.map(p => { const d = -p.joined; return `<div class="queue">${avb(p.id, 'sm')}<div class="bd"><b>${whoName(p.id)}</b><span>${esc(p.college)} · day ${d}${d > 7 ? ' · <b style="display:inline;color:var(--red)">over 7 days: match by hand</b>' : ''}</span></div><button class="btn sm" data-act="bmanual" data-id="${p.id}">Match</button></div>`; }).join('') || '<div class="empty">Every newcomer has a buddy.</div>'}</div></section></div>
   <section class="card mt"><div class="card-h"><h3>Confirmed matches</h3></div><div class="card-b tight">${conf.map(r => `<div class="queue"><span class="faces">${av(r.seeker, 'sm')}${av(r.buddy, 'sm')}</span><div class="bd"><b>${esc(nm(r.seeker))} ↔ ${esc(nm(r.buddy))}</b><span>Check-in due in three weeks · ends at day 90</span></div></div>`).join('') || '<div class="empty">None yet.</div>'}</div></section>`;
 }
 function manageReports() {
@@ -532,11 +564,12 @@ function manageReports() {
 }
 
 /* ---------- modals and popovers ---------- */
-function openModal(html) { $('#modal').innerHTML = html; $('#modal').classList.add('open'); $('#scrim').classList.add('open'); const f = $('#modal input:not([type=hidden]), #modal textarea'); if (f) setTimeout(() => f.focus(), 50); }
+function applyTheme() { document.documentElement.dataset.mode = S.theme === 'dark' ? 'dark' : 'light'; }
+function openModal(html) { $('#modal').innerHTML = fixLinks(html); $('#modal').classList.add('open'); $('#scrim').classList.add('open'); const f = $('#modal input:not([type=hidden]), #modal textarea'); if (f) setTimeout(() => f.focus(), 50); }
 function closeModal() { $('#modal').classList.remove('open'); $('#scrim').classList.remove('open'); closePop(); closeSide(); }
 const mshell = (t, body, foot, form) => `<form data-form="${form || ''}"><div class="mh"><h3>${esc(t)}</h3><button type="button" class="x-btn" data-act="close" aria-label="Close">${ic('x', 'sm')}</button></div><div class="mb">${body}</div><div class="mf">${foot}</div></form>`;
 function pop(anchor, html) {
-  const el = $('#pop'); el.innerHTML = html; el.classList.add('open');
+  const el = $('#pop'); el.innerHTML = fixLinks(html); el.classList.add('open');
   const r = anchor.getBoundingClientRect();
   const left = Math.min(r.right + 10, innerWidth - 350), top = r.top + 340 > innerHeight ? Math.max(10, innerHeight - el.offsetHeight - 16) : r.top;
   el.style.left = Math.max(10, left) + 'px'; el.style.top = top + 'px';
@@ -552,9 +585,11 @@ function personaPop(a) {
 /* ---------- render ---------- */
 function render() {
   if (!gateOpen()) { $('#app').innerHTML = gateScreen(); return; }
-  const [p0, p1, p2] = route();
-  const pages = { home: pageHome, guides: () => pageGuides(p1), living: () => pageLiving(p1), checklist: pageChecklist, ask: pageAsk, contacts: pageContacts, places: () => pagePlaces(p1, p2), buddy: pageBuddy, social: pageSocial, profile: pageProfile, manage: () => pageManage(p1) };
-  $('#app').innerHTML = shell((pages[p0] || pageHome)());
+  const [p0, p1, p2] = route(), fresh = location.hash !== lastHash; lastHash = location.hash;
+  const pages = { home: pageHome, guides: () => pageGuides(p1), living: () => pageLiving(p1), checklist: pageChecklist, ask: pageAsk, contacts: pageContacts, places: () => pagePlaces(p1, p2, fresh), buddy: pageBuddy, social: pageSocial, profile: pageProfile, manage: () => pageManage(p1) };
+  $('#app').innerHTML = fixLinks(shell((pages[p0] || pageHome)()));
+  applyTheme();
+  if (S.focus) setTimeout(focusPost, 30);
   document.title = 'Faculty Hub · ' + ({ home: 'Home', guides: 'Official guides', living: 'Living in Hanoi', checklist: 'First 90 days', ask: 'Ask a question', contacts: 'Who to contact', places: 'Places', buddy: 'Buddy programme', social: 'Social hub', profile: 'My profile', manage: 'Manage' }[p0] || 'Home');
   save();
 }
@@ -587,8 +622,25 @@ document.addEventListener('click', e => {
     // places
     pcat() { S.pf.cat = a.dataset.c; S.sel = null; go(S.pf.cat ? '#/places/' + S.pf.cat : '#/places'); },
     prec3() { S.pf.rec3 = !S.pf.rec3; render(); },
-    psel() { S.sel = id; const p = placeById(id); history.replaceState(null, '', '#/places/' + (S.pf.cat || 'all') + '/' + id); render(); if (p) { const el = document.querySelector(`.pl[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); } },
-    pclose() { S.sel = null; history.replaceState(null, '', '#/places' + (S.pf.cat ? '/' + S.pf.cat : '')); render(); },
+    psel() { S.sel = id; render(); const el = document.querySelector(`.pl[data-id="${id}"]`); if (el) el.scrollIntoView({ block: 'nearest' }); },
+    pclose() { S.sel = null; render(); },
+    mapbg() { if (S.sel) { S.sel = null; render(); } },
+    keep() { },
+    goplace() { const p = placeById(id); S.pf = { cat: '', q: '', max: '', price: '', rec3: false }; go('#/places/' + p.cat + '/' + id); },
+    collapse() { S.collapsed = !S.collapsed; render(); },
+    theme() { S.theme = a.dataset.v; applyTheme(); render(); },
+    lang() { S.lang = a.dataset.v; render(); toast(S.lang === 'vi' ? 'Menu shown in Vietnamese. In the portal, the whole channel switches language.' : 'Back to English.'); },
+    call() { const n = a.dataset.n, t = a.dataset.t, digits = n.replace(/[^\d+]/g, '');
+      openModal(mshell(t, `<div class="callno">${esc(n)}</div><p class="small muted">${/^\d{3}$/.test(n) ? 'Free from any phone in Vietnam, 24 hours. Operators may speak Vietnamese only: say your address slowly, or ask a colleague to call.' : 'Save this number in your phone.'}</p>`,
+        `<button type="button" class="btn" data-act="copy" data-v="${esc(n)}">${ic('file', 'sm')}Copy number</button><a class="btn p" href="tel:${digits}">${ic('phone', 'sm')}Call</a>`)); },
+    copy() { const v = a.dataset.v; try { navigator.clipboard.writeText(v).then(() => toast('Copied ' + v), () => toast(v)); } catch (e) { toast(v); } },
+    plan() { if (id === 'hr1') { hrModal(); return; } S.focus = id; if (route()[0] === 'social') focusPost(); else go('#/social'); },
+    hrgo() { S.hrGoing = !S.hrGoing; closeModal(); toast(S.hrGoing ? 'You’re on the list. HR sends a reminder the day before.' : 'Removed from the list.'); render(); },
+    who() { whoModal(id); },
+    going() { const po = S.posts.find(x => x.id === id); openModal(mshell('Who’s going', `<p class="small muted" style="margin-top:0">${esc(planTitle(po))}</p>${[po.by, ...po.going].map(g => `<div class="queue">${avb(g, 'sm')}<div class="bd"><b>${whoName(g)}</b><span>${g === po.by ? 'Organiser' : esc(person(g).college)}</span></div></div>`).join('')}`, `<button type="button" class="btn p" data-act="close">Close</button>`)); },
+    tagf() { S.bf[a.dataset.k] = a.dataset.v; toast('Filtered by ' + a.dataset.v); render(); },
+    bclear() { S.bf = { nat: '', lang: '', college: '', interest: '', avail: true }; render(); },
+    pedit2() { profileForm(); },
     prec() { S.rec[id] = !S.rec[id]; toast(S.rec[id] ? 'Thanks! Your recommendation counts straight away.' : 'Recommendation removed.'); render(); },
     preport() {
       const p = placeById(id);
@@ -652,7 +704,7 @@ document.addEventListener('change', e => {
 });
 let qTimer;
 document.addEventListener('input', e => {
-  if (e.target.id === 'homeq') { S.homeQ = e.target.value; $('#homeres').innerHTML = searchResults(S.homeQ); }
+  if (e.target.id === 'homeq') { S.homeQ = e.target.value; $('#homeres').innerHTML = fixLinks(searchResults(S.homeQ)); }
   if (e.target.id === 'pq') { clearTimeout(qTimer); const v = e.target.value; qTimer = setTimeout(() => { S.pf.q = v; render(); const el = $('#pq'); el.focus(); el.setSelectionRange(v.length, v.length); }, 250); }
 });
 document.addEventListener('submit', e => {
@@ -669,6 +721,12 @@ document.addEventListener('submit', e => {
     toast('Posted.'); render(); return;
   }
   if (k === 'cmt') { const po = S.posts.find(x => x.id === f.dataset.id); po.comments.push([S.role, d.t]); if (po.by !== S.role) notify(po.by, `${nm(S.role)} replied to your post.`, '#/social'); render(); return; }
+  if (k === 'prof') {
+    const list = v => (v || '').split(',').map(x => x.trim()).filter(Boolean);
+    S.prof[S.role] = { langs: list(d.langs), interests: list(d.interests), area: d.area, showNat: !!d.showNat };
+    if (S.cfg[S.role]) S.cfg[S.role].showNat = !!d.showNat;
+    closeModal(); toast('Saved. Colleagues see the update straight away.'); render(); return;
+  }
   if (k === 'bcfg') { Object.assign(S.cfg[S.role], { cap: +d.cap, note: d.note, showNat: !!d.showNat }); toast('Saved. Newcomers see your updated card.'); render(); return; }
   if (k === 'bask') { S.req.push({ id: uid('rq'), seeker: 'sofia', buddy: d.id, msg: d.msg, status: 'asked', day: 0 }); notify(d.id, `${nm('sofia')} asked you to be their buddy.`, '#/buddy'); closeModal(); toast(`Request sent. ${person(d.id).first} has three days to accept.`); render(); return; }
   if (k === 'bmanual') { S.req.push({ id: uid('rq'), seeker: d.id, buddy: d.buddy, msg: 'Matched by the coordinator', status: 'confirmed', day: 0 }); notify(d.buddy, `The coordinator matched you with ${nm(d.id)}.`, '#/buddy'); closeModal(); toast('Matched and introduced.'); render(); return; }
@@ -697,7 +755,10 @@ function placeForm(p) {
     <p class="small muted">Same fields as the bulk-upload template. Ratings, reviews and photos stay on Google Maps.</p>
     ${p ? `<input type="hidden" name="id" value="${p.id}">` : ''}`, `<button type="button" class="btn" data-act="close">Cancel</button><button class="btn p">${p ? 'Save' : 'Add place'}</button>`, 'place'));
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-act]')) { e.preventDefault(); e.target.click(); }
+});
 
 /* ---------- password gate (hosted copy only) ---------- */
 const GATE = typeof GATE_HASH === 'string' && GATE_HASH ? { hash: GATE_HASH, salt: GATE_SALT } : null;
