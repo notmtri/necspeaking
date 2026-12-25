@@ -139,6 +139,54 @@ def build_gated(css: str, data: str, tour: str, app: str) -> None:
     print(f"wrote public/{out.name} ({len(page) // 1024} KB, password-protected)")
 
 
+HUB = SRC / "hub"
+HUB_BRAND = {
+    "branded": ('const BRAND = { name: "VinUniversity", short: "VinUni", logo: "{{ASSET:mark.png}}", rail: "VINUNIVERSITY", '
+                'portal: "VinUni portal", domain: "vinuni.edu.vn", years: n => n + (n === 1 ? " year" : " years") + " at VinUni" };'),
+    "public": ('const BRAND = { name: "University", short: "Campus", logo: "", rail: "FACULTY HUB", '
+               'portal: "university portal", domain: "university.example", years: n => n + (n === 1 ? " year" : " years") + " here" };'),
+}
+
+
+def build_hub() -> None:
+    """Faculty Hub demo (v3 plan: a faculty channel in the university portal).
+    faculty-hub.html is branded, for meetings; public/faculty-hub*.html leave out the university's
+    name and logo for the hosted preview. The gated copy is built only when IFC_DEMO_PASSWORD is set."""
+    app_js = (SRC / "app.js").read_text(encoding="utf-8")
+    icons = re.search(r"const ICONS = \{.*?\n\};", app_js, re.S).group(0)
+    sha = re.search(r"function sha256hex\(msg\) \{.*?\n\}\n", app_js, re.S).group(0)
+    css = (SRC / "fonts.css").read_text(encoding="utf-8") + (HUB / "hub.css").read_text(encoding="utf-8")
+    shell = (HUB / "shell.html").read_text(encoding="utf-8")
+    data = (HUB / "data.js").read_text(encoding="utf-8")
+    app = (HUB / "hub.js").read_text(encoding="utf-8")
+
+    def page(brand: str, gate: str = "") -> str:
+        icon = '<link rel="icon" href="{{ASSET:mark.png}}">' if brand == "branded" else ""
+        html = (shell.replace("{{ICON}}", icon).replace("{{CSS}}", css).replace("{{BRAND}}", HUB_BRAND[brand])
+                .replace("{{GATE}}", gate).replace("{{ICONS}}", icons).replace("{{SHA}}", sha)
+                .replace("{{DATA}}", data).replace("{{APP}}", app))
+        return embed_assets(html)
+
+    html = page("branded")
+    (HERE / "faculty-hub.html").write_text(html, encoding="utf-8")
+    write_site("faculty-hub.html", html)
+    print(f"wrote faculty-hub.html ({len(html) // 1024} KB)")
+    pub = page("public")
+    assert "vinuni" not in pub.lower(), "university name left in the hosted Faculty Hub build"
+    (HERE / "public" / "faculty-hub-unbranded.html").write_text(pub, encoding="utf-8")
+    print(f"wrote public/faculty-hub-unbranded.html ({len(pub) // 1024} KB)")
+    password = os.environ.get("IFC_DEMO_PASSWORD")
+    if not password:
+        print("skipped public/faculty-hub.html (set IFC_DEMO_PASSWORD to build it)")
+        return
+    salt = secrets.token_hex(8)
+    digest = hashlib.sha256((salt + password).encode()).hexdigest()
+    gated = page("public", f'const GATE_HASH = "{digest}";\nconst GATE_SALT = "{salt}";')
+    assert "vinuni" not in gated.lower()
+    (HERE / "public" / "faculty-hub.html").write_text(gated, encoding="utf-8")
+    print(f"wrote public/faculty-hub.html ({len(gated) // 1024} KB, password-protected)")
+
+
 def main() -> None:
     shell = (SRC / "shell.html").read_text(encoding="utf-8")
     css = (SRC / "fonts.css").read_text(encoding="utf-8") + (SRC / "styles.css").read_text(encoding="utf-8")
@@ -160,6 +208,7 @@ def main() -> None:
     (HERE / "compare.html").write_text(compare, encoding="utf-8")
     write_site("compare.html", compare)
     print("wrote compare.html")
+    build_hub()
 
 
 if __name__ == "__main__":
